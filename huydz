@@ -1,0 +1,3117 @@
+-- PHUY HUB V43.1 RAYFIDEL EDITION | LINK4SUB GETKEY + API KEY INTEGRATED + ULTRA RAYFIDEL UI + JJS (G -> R) + R(x2) + N(HOLD) + ANTIBAN
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HttpService = game:GetService("HttpService")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+local Camera = workspace.CurrentCamera
+
+local API_KEY_MAIN = "5a3b7b7d-fdff-424b-8cbf-4fc379e081a8"
+local GET_KEY_URL = "https://link4sub.com/https-nhwu2-edgeone-dev"
+
+pcall(function()
+	if setfpscap then setfpscap(240)
+	elseif set_fps_cap then set_fps_cap(240) end
+end)
+
+local function DetectPlatformLabel()
+	if UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled then
+		local osName = ""
+		pcall(function() osName = string.lower(tostring(UserInputService:GetPlatform().Name)) end)
+		if string.find(osName, "ios", 1, true) then return "iOS • Rayfidel" end
+		return "Android • Rayfidel"
+	end
+	return "PC • Rayfidel"
+end
+
+local PlatformLabel = DetectPlatformLabel()
+
+local ALL_GUI_NAMES = {
+	"PhuyHubGlassV29", "PhuyESPOverlayV29",
+	"PhuyHubGlassV33", "PhuyESPOverlayV33",
+	"PhuyHubGlassV34", "PhuyESPOverlayV34",
+	"PhuyHubGlassV35", "PhuyESPOverlayV35",
+	"PhuyHubGlassV36", "PhuyESPOverlayV36",
+	"PhuyHubGlassV37", "PhuyESPOverlayV37",
+	"PhuyHubGlassV37Upd", "PhuyESPOverlayV37Upd",
+	"PhuyHubGlassV37Max", "PhuyESPOverlayV37Max",
+	"PhuyHubGlassV38Max", "PhuyESPOverlayV38Max",
+	"PhuyHubGlassV39Max", "PhuyESPOverlayV39Max",
+	"PhuyHubGlassV40Max", "PhuyESPOverlayV40Max",
+	"PhuyHubGlassV41Max", "PhuyESPOverlayV41Max",
+	"PhuyHubGlassV42Max", "PhuyESPOverlayV42Max",
+	"PhuyHubRayfidelV43", "PhuyESPOverlayV43",
+	"PhuyHubRayfidelV43_1", "PhuyESPOverlayV43_1",
+	"PhuyHub99DemV37", "PhuyHub99DemV37Upd"
+}
+
+local function CleanupOldGuis()
+	for _, name in ipairs(ALL_GUI_NAMES) do
+		local old = PlayerGui:FindFirstChild(name)
+		if old then pcall(function() old:Destroy() end) end
+	end
+end
+
+CleanupOldGuis()
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "PhuyHubRayfidelV43_1"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.DisplayOrder = 999
+ScreenGui.Parent = PlayerGui
+
+local OverlayGui = Instance.new("ScreenGui")
+OverlayGui.Name = "PhuyESPOverlayV43_1"
+OverlayGui.ResetOnSpawn = false
+OverlayGui.IgnoreGuiInset = true
+OverlayGui.DisplayOrder = 950
+OverlayGui.Parent = PlayerGui
+
+local AnimatedGradients = {}
+
+local function AddRayfidelStyle(inst, cornerRadius, bgAlpha, strokeColor, strokeAlpha, animatedAccent)
+	pcall(function()
+		if cornerRadius then
+			local c = Instance.new("UICorner")
+			c.CornerRadius = UDim.new(0, cornerRadius)
+			c.Parent = inst
+		end
+		if bgAlpha ~= nil then inst.BackgroundTransparency = bgAlpha end
+		if strokeColor then
+			local s = Instance.new("UIStroke")
+			s.Color = strokeColor
+			s.Thickness = animatedAccent and 1.6 or 1.25
+			s.Transparency = strokeAlpha or 0.35
+			s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			s.Parent = inst
+			if animatedAccent then
+				local grad = Instance.new("UIGradient")
+				grad.Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(34, 211, 238)),
+					ColorSequenceKeypoint.new(0.5, Color3.fromRGB(168, 85, 247)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(250, 204, 21))
+				})
+				grad.Parent = s
+				table.insert(AnimatedGradients, grad)
+			end
+		end
+	end)
+end
+
+local function MakeDraggable(frame, handle)
+	handle = handle or frame
+	local dragging, dragInput, dragStart, startPos
+	handle.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = frame.Position
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then dragging = false end
+			end)
+		end
+	end)
+	handle.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			local delta = input.Position - dragStart
+			frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+end
+
+local function GetValidKeys()
+	local dt = os.date("!*t")
+	local todayKey = string.format("Phuy-%04d%02d%02d", dt.year, dt.month, dt.day)
+	return {
+		[API_KEY_MAIN] = true,
+		[string.lower(API_KEY_MAIN)] = true,
+		["Phuyv1"] = true,
+		[todayKey] = true,
+	}
+end
+
+local function CopyTextSafe(txt)
+	pcall(function() if setclipboard then setclipboard(txt) end end)
+	pcall(function() if toclipboard then toclipboard(txt) end end)
+end
+
+local function OpenGetKeyLink()
+	CopyTextSafe(GET_KEY_URL)
+	pcall(function() if GuiService and GuiService.OpenBrowserWindow then GuiService:OpenBrowserWindow(GET_KEY_URL) end end)
+end
+
+-- ==========================================
+-- KEY SYSTEM (RAYFIDEL PRO)
+-- ==========================================
+local KeyPanel = Instance.new("Frame")
+KeyPanel.Size = UDim2.new(0, 540, 0, 290)
+KeyPanel.Position = UDim2.new(0.5, -270, 0.5, -145)
+KeyPanel.BackgroundColor3 = Color3.fromRGB(11, 14, 24)
+KeyPanel.BorderSizePixel = 0
+KeyPanel.Visible = true
+KeyPanel.ZIndex = 180
+KeyPanel.Parent = ScreenGui
+AddRayfidelStyle(KeyPanel, 18, 0.14, Color3.fromRGB(168, 85, 247), 0.15, true)
+MakeDraggable(KeyPanel)
+
+local KeyHeaderBar = Instance.new("Frame")
+KeyHeaderBar.Size = UDim2.new(1, -20, 0, 42)
+KeyHeaderBar.Position = UDim2.new(0, 10, 0, 10)
+KeyHeaderBar.BackgroundColor3 = Color3.fromRGB(20, 24, 42)
+KeyHeaderBar.BorderSizePixel = 0
+KeyHeaderBar.ZIndex = 181
+KeyHeaderBar.Parent = KeyPanel
+AddRayfidelStyle(KeyHeaderBar, 12, 0.25, Color3.fromRGB(34, 211, 238), 0.55, false)
+
+local KeyTitle = Instance.new("TextLabel")
+KeyTitle.Size = UDim2.new(1, -20, 1, 0)
+KeyTitle.Position = UDim2.new(0, 12, 0, 0)
+KeyTitle.BackgroundTransparency = 1
+KeyTitle.Text = "👑 PHUY HUB V43.1 RAYFIDEL  •  KEY ACCESS (" .. PlatformLabel .. ")"
+KeyTitle.TextColor3 = Color3.fromRGB(248, 250, 252)
+KeyTitle.Font = Enum.Font.GothamBlack
+KeyTitle.TextSize = 13
+KeyTitle.TextXAlignment = Enum.TextXAlignment.Left
+KeyTitle.ZIndex = 182
+KeyTitle.Parent = KeyHeaderBar
+
+local KeyInput = Instance.new("TextBox")
+KeyInput.Size = UDim2.new(1, -136, 0, 42)
+KeyInput.Position = UDim2.new(0, 18, 0, 72)
+KeyInput.BackgroundColor3 = Color3.fromRGB(16, 20, 36)
+KeyInput.BorderSizePixel = 0
+KeyInput.Text = API_KEY_MAIN
+KeyInput.PlaceholderText = "Nhập API Key hoặc Key..."
+KeyInput.PlaceholderColor3 = Color3.fromRGB(113, 128, 150)
+KeyInput.TextColor3 = Color3.fromRGB(103, 232, 249)
+KeyInput.ClearTextOnFocus = false
+KeyInput.Font = Enum.Font.Code
+KeyInput.TextSize = 12
+KeyInput.ZIndex = 184
+KeyInput.Parent = KeyPanel
+AddRayfidelStyle(KeyInput, 10, 0.18, Color3.fromRGB(168, 85, 247), 0.35, false)
+
+local GetKeyBtn = Instance.new("TextButton")
+GetKeyBtn.Size = UDim2.new(0, 96, 0, 42)
+GetKeyBtn.Position = UDim2.new(1, -114, 0, 72)
+GetKeyBtn.BackgroundColor3 = Color3.fromRGB(59, 28, 104)
+GetKeyBtn.Text = "Get Key"
+GetKeyBtn.TextColor3 = Color3.fromRGB(233, 213, 255)
+GetKeyBtn.Font = Enum.Font.GothamBold
+GetKeyBtn.TextSize = 12
+GetKeyBtn.ZIndex = 184
+GetKeyBtn.Parent = KeyPanel
+AddRayfidelStyle(GetKeyBtn, 10, 0.15, Color3.fromRGB(192, 132, 252), 0.35, false)
+
+local KeyMsg = Instance.new("TextLabel")
+KeyMsg.Size = UDim2.new(1, -36, 0, 34)
+KeyMsg.Position = UDim2.new(0, 18, 0, 128)
+KeyMsg.BackgroundTransparency = 1
+KeyMsg.Text = "API Key đã điền sẵn • Nhấn CHECK KEY để mở Rayfidel Hub"
+KeyMsg.TextColor3 = Color3.fromRGB(192, 132, 252)
+KeyMsg.Font = Enum.Font.GothamSemibold
+KeyMsg.TextSize = 12
+KeyMsg.ZIndex = 183
+KeyMsg.Parent = KeyPanel
+
+local CopyApiBtn = Instance.new("TextButton")
+CopyApiBtn.Size = UDim2.new(0, 140, 0, 44)
+CopyApiBtn.Position = UDim2.new(0.5, -172, 0, 184)
+CopyApiBtn.BackgroundColor3 = Color3.fromRGB(23, 37, 64)
+CopyApiBtn.Text = "Copy API Key"
+CopyApiBtn.TextColor3 = Color3.fromRGB(125, 211, 252)
+CopyApiBtn.Font = Enum.Font.GothamBold
+CopyApiBtn.TextSize = 12
+CopyApiBtn.ZIndex = 184
+CopyApiBtn.Parent = KeyPanel
+AddRayfidelStyle(CopyApiBtn, 11, 0.18, Color3.fromRGB(56, 189, 248), 0.35, false)
+
+local CheckKeyBtn = Instance.new("TextButton")
+CheckKeyBtn.Size = UDim2.new(0, 176, 0, 44)
+CheckKeyBtn.Position = UDim2.new(0.5, -22, 0, 184)
+CheckKeyBtn.BackgroundColor3 = Color3.fromRGB(124, 58, 237)
+CheckKeyBtn.Text = "CHECK KEY"
+CheckKeyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CheckKeyBtn.Font = Enum.Font.GothamBlack
+CheckKeyBtn.TextSize = 13
+CheckKeyBtn.ZIndex = 184
+CheckKeyBtn.Parent = KeyPanel
+AddRayfidelStyle(CheckKeyBtn, 11, 0.08, Color3.fromRGB(250, 204, 21), 0.25, true)
+
+CopyApiBtn.MouseButton1Click:Connect(function()
+	CopyTextSafe(API_KEY_MAIN)
+	KeyMsg.Text = "Đã sao chép API Key: " .. API_KEY_MAIN
+	KeyMsg.TextColor3 = Color3.fromRGB(52, 211, 153)
+end)
+
+-- ==========================================
+-- NÚT NỔI & MENU CHÍNH (RAYFIDEL STYLE)
+-- ==========================================
+local function CreateFloatBtn(name, label, yScale, txtCol, bgCol)
+	local b = Instance.new("TextButton")
+	b.Name = name
+	b.Size = UDim2.new(0, 56, 0, 44)
+	b.Position = UDim2.new(0, 14, yScale, 0)
+	b.BackgroundColor3 = bgCol
+	b.Text = label
+	b.TextColor3 = txtCol
+	b.Font = Enum.Font.GothamBold
+	b.TextSize = 10
+	b.TextWrapped = true
+	b.Visible = false
+	b.ZIndex = 120
+	b.Parent = ScreenGui
+	AddRayfidelStyle(b, 14, 0.22, txtCol, 0.3, false)
+	MakeDraggable(b)
+	return b
+end
+
+local FloatBtn = CreateFloatBtn("PhuyFloatBtn", "👑\nRAY", 0.06, Color3.fromRGB(250, 204, 21), Color3.fromRGB(20, 16, 38))
+local AutoPlayFloatBtn = CreateFloatBtn("AutoPlayFloatBtn", "🤖\nAutoPlay", 0.14, Color3.fromRGB(74, 222, 128), Color3.fromRGB(14, 42, 32))
+local TeleGojoFloatBtn = CreateFloatBtn("TeleGojoFloatBtn", "⚡\nTeleKill", 0.22, Color3.fromRGB(56, 239, 255), Color3.fromRGB(16, 34, 58))
+local BringFloatBtn = CreateFloatBtn("BringFloatBtn", "🧲\nGộp [8]", 0.30, Color3.fromRGB(232, 121, 249), Color3.fromRGB(44, 18, 56))
+local GojoFloatBtn = CreateFloatBtn("GojoFloatBtn", "🌀\nGojo", 0.38, Color3.fromRGB(125, 211, 252), Color3.fromRGB(22, 28, 48))
+local KillFloatBtn = CreateFloatBtn("KillFloatBtn", "🩸\nKill Y", 0.46, Color3.fromRGB(251, 113, 133), Color3.fromRGB(48, 18, 34))
+local KillAllSrvFloatBtn = CreateFloatBtn("KillAllSrvFloatBtn", "💀\nKill All N", 0.54, Color3.fromRGB(250, 204, 21), Color3.fromRGB(54, 30, 18))
+local SniperFloatBtn = CreateFloatBtn("SniperFloatBtn", "🎯\nSúng Tỉa", 0.62, Color3.fromRGB(52, 211, 153), Color3.fromRGB(16, 44, 40))
+local HealFloatBtn = CreateFloatBtn("HealFloatBtn", "💚\nHồi Máu", 0.70, Color3.fromRGB(134, 239, 172), Color3.fromRGB(18, 42, 32))
+
+local ExtraFloatButtons = {AutoPlayFloatBtn, TeleGojoFloatBtn, BringFloatBtn, GojoFloatBtn, KillFloatBtn, KillAllSrvFloatBtn, SniperFloatBtn, HealFloatBtn}
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 560, 0, 388)
+MainFrame.Position = UDim2.new(0.5, -280, 0.5, -194)
+MainFrame.BackgroundColor3 = Color3.fromRGB(11, 14, 24)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.ZIndex = 60
+MainFrame.Parent = ScreenGui
+AddRayfidelStyle(MainFrame, 18, 0.18, Color3.fromRGB(168, 85, 247), 0.15, true)
+
+local Topbar = Instance.new("Frame")
+Topbar.Size = UDim2.new(1, -12, 0, 40)
+Topbar.Position = UDim2.new(0, 6, 0, 6)
+Topbar.BackgroundColor3 = Color3.fromRGB(20, 24, 42)
+Topbar.BorderSizePixel = 0
+Topbar.ZIndex = 64
+Topbar.Parent = MainFrame
+AddRayfidelStyle(Topbar, 13, 0.24, Color3.fromRGB(34, 211, 238), 0.5, false)
+MakeDraggable(MainFrame, Topbar)
+
+local TitleTxt = Instance.new("TextLabel")
+TitleTxt.Size = UDim2.new(0.86, 0, 1, 0)
+TitleTxt.Position = UDim2.new(0, 14, 0, 0)
+TitleTxt.BackgroundTransparency = 1
+TitleTxt.Text = "👑 PHUY HUB V43.1 RAYFIDEL  •  " .. PlatformLabel
+TitleTxt.TextColor3 = Color3.fromRGB(248, 250, 252)
+TitleTxt.Font = Enum.Font.GothamBlack
+TitleTxt.TextSize = 12
+TitleTxt.TextXAlignment = Enum.TextXAlignment.Left
+TitleTxt.ZIndex = 65
+TitleTxt.Parent = Topbar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 26)
+CloseBtn.Position = UDim2.new(1, -38, 0.5, -13)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(190, 45, 75)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 13
+CloseBtn.ZIndex = 70
+CloseBtn.Parent = Topbar
+AddRayfidelStyle(CloseBtn, 8, 0.15, Color3.fromRGB(251, 113, 133), 0.35, false)
+
+local IsUnlocked = false
+local IsDestroyed = false
+
+FloatBtn.MouseButton1Click:Connect(function()
+	if IsUnlocked and not IsDestroyed then MainFrame.Visible = not MainFrame.Visible end
+end)
+CloseBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
+
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 142, 1, -58)
+Sidebar.Position = UDim2.new(0, 10, 0, 50)
+Sidebar.BackgroundColor3 = Color3.fromRGB(16, 20, 36)
+Sidebar.BorderSizePixel = 0
+Sidebar.ZIndex = 64
+Sidebar.Parent = MainFrame
+AddRayfidelStyle(Sidebar, 14, 0.25, Color3.fromRGB(168, 85, 247), 0.42, false)
+
+local SideLayout = Instance.new("UIListLayout", Sidebar)
+SideLayout.Padding = UDim.new(0, 7)
+SideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+pcall(function() Instance.new("UIPadding", Sidebar).PaddingTop = UDim.new(0, 8) end)
+
+local PageContainer = Instance.new("Frame")
+PageContainer.Size = UDim2.new(1, -168, 1, -58)
+PageContainer.Position = UDim2.new(0, 158, 0, 50)
+PageContainer.BackgroundTransparency = 1
+PageContainer.ZIndex = 64
+PageContainer.Parent = MainFrame
+
+-- ==========================================
+-- UI BUILDERS
+-- ==========================================
+local TabList = {}
+local IsFirstTab = true
+
+local function CreateTab(Name)
+	local TabBtn = Instance.new("TextButton")
+	TabBtn.Size = UDim2.new(0.92, 0, 0, 34)
+	TabBtn.BackgroundColor3 = IsFirstTab and Color3.fromRGB(124, 58, 237) or Color3.fromRGB(24, 30, 50)
+	TabBtn.Text = Name
+	TabBtn.TextColor3 = IsFirstTab and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(203, 213, 225)
+	TabBtn.Font = Enum.Font.GothamBold
+	TabBtn.TextSize = 11
+	TabBtn.ZIndex = 68
+	TabBtn.Parent = Sidebar
+	AddRayfidelStyle(TabBtn, 9, IsFirstTab and 0.12 or 0.3, IsFirstTab and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(56, 189, 248), 0.45, false)
+
+	local Page = Instance.new("ScrollingFrame")
+	Page.ScrollBarThickness = 4
+	Page.ScrollBarImageColor3 = Color3.fromRGB(168, 85, 247)
+	Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	Page.CanvasSize = UDim2.new(0, 0, 0, 0)
+	Page.Size = UDim2.new(1, 0, 1, 0)
+	Page.BackgroundTransparency = 1
+	Page.BorderSizePixel = 0
+	Page.Visible = IsFirstTab
+	Page.ZIndex = 65
+	Page.Parent = PageContainer
+
+	local PLayout = Instance.new("UIListLayout", Page)
+	PLayout.Padding = UDim.new(0, 7)
+	PLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+	table.insert(TabList, {Btn = TabBtn, Page = Page})
+	IsFirstTab = false
+
+	TabBtn.MouseButton1Click:Connect(function()
+		for _, item in ipairs(TabList) do
+			item.Page.Visible = false
+			item.Btn.BackgroundColor3 = Color3.fromRGB(24, 30, 50)
+			item.Btn.BackgroundTransparency = 0.3
+			item.Btn.TextColor3 = Color3.fromRGB(203, 213, 225)
+		end
+		Page.Visible = true
+		TabBtn.BackgroundColor3 = Color3.fromRGB(124, 58, 237)
+		TabBtn.BackgroundTransparency = 0.12
+		TabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	end)
+
+	return Page
+end
+
+local function AddButton(Page, Text, BadgeText, Callback)
+	local Btn = Instance.new("TextButton")
+	Btn.Size = UDim2.new(1, -4, 0, 38)
+	Btn.BackgroundColor3 = Color3.fromRGB(20, 25, 44)
+	Btn.BorderSizePixel = 0
+	Btn.Text = "   " .. Text
+	Btn.TextColor3 = Color3.fromRGB(248, 250, 252)
+	Btn.Font = Enum.Font.GothamSemibold
+	Btn.TextSize = 12
+	Btn.TextXAlignment = Enum.TextXAlignment.Left
+	Btn.ZIndex = 68
+	Btn.Parent = Page
+	AddRayfidelStyle(Btn, 10, 0.24, Color3.fromRGB(168, 85, 247), 0.45, false)
+
+	local Badge = Instance.new("TextLabel")
+	Badge.Size = UDim2.new(0, 82, 0, 22)
+	Badge.Position = UDim2.new(1, -90, 0.5, -11)
+	Badge.BackgroundColor3 = Color3.fromRGB(36, 20, 68)
+	Badge.Text = BadgeText or "CHẠY"
+	Badge.TextColor3 = Color3.fromRGB(250, 204, 21)
+	Badge.Font = Enum.Font.Code
+	Badge.TextSize = 11
+	Badge.ZIndex = 69
+	Badge.Parent = Btn
+	AddRayfidelStyle(Badge, 7, 0.2, Color3.fromRGB(250, 204, 21), 0.5, false)
+
+	Btn.MouseButton1Click:Connect(function()
+		task.spawn(function() pcall(Callback, Badge) end)
+	end)
+	return Btn, Badge
+end
+
+local AllToggles = {}
+
+local function AddToggle(Page, Text, Default, Callback)
+	local StateVal = Default or false
+
+	local Btn = Instance.new("TextButton")
+	Btn.Size = UDim2.new(1, -4, 0, 38)
+	Btn.BackgroundColor3 = Color3.fromRGB(20, 25, 44)
+	Btn.BorderSizePixel = 0
+	Btn.Text = "   " .. Text
+	Btn.TextColor3 = Color3.fromRGB(248, 250, 252)
+	Btn.Font = Enum.Font.GothamSemibold
+	Btn.TextSize = 12
+	Btn.TextXAlignment = Enum.TextXAlignment.Left
+	Btn.ZIndex = 68
+	Btn.Parent = Page
+	AddRayfidelStyle(Btn, 10, 0.24, Color3.fromRGB(56, 189, 248), 0.45, false)
+
+	local Track = Instance.new("Frame")
+	Track.Size = UDim2.new(0, 44, 0, 20)
+	Track.Position = UDim2.new(1, -54, 0.5, -10)
+	Track.BackgroundColor3 = StateVal and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(51, 65, 85)
+	Track.BorderSizePixel = 0
+	Track.ZIndex = 69
+	Track.Parent = Btn
+	AddRayfidelStyle(Track, 999, 0.15, nil, nil, false)
+
+	local Knob = Instance.new("Frame")
+	Knob.Size = UDim2.new(0, 16, 0, 16)
+	Knob.Position = StateVal and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8)
+	Knob.BackgroundColor3 = StateVal and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(255, 255, 255)
+	Knob.BorderSizePixel = 0
+	Knob.ZIndex = 70
+	Knob.Parent = Track
+	AddRayfidelStyle(Knob, 999, 0.05, nil, nil, false)
+
+	local function Set(newVal, silent)
+		StateVal = newVal
+		local bgCol = StateVal and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(51, 65, 85)
+		local kCol = StateVal and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(255, 255, 255)
+		local kPos = StateVal and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8)
+		pcall(function()
+			TweenService:Create(Track, TweenInfo.new(0.12), {BackgroundColor3 = bgCol}):Play()
+			TweenService:Create(Knob, TweenInfo.new(0.12), {Position = kPos, BackgroundColor3 = kCol}):Play()
+		end)
+		if not silent then
+			task.spawn(function() pcall(Callback, StateVal) end)
+		end
+	end
+
+	Btn.MouseButton1Click:Connect(function() Set(not StateVal, false) end)
+	local obj = {Set = Set, Get = function() return StateVal end, Default = Default or false}
+	table.insert(AllToggles, obj)
+	return obj
+end
+
+local function AddNumberInput(Page, LabelText, InitialVal, MinVal, MaxVal, OnChange)
+	local val = InitialVal
+	local Row = Instance.new("Frame")
+	Row.Size = UDim2.new(1, -4, 0, 38)
+	Row.BackgroundColor3 = Color3.fromRGB(18, 23, 40)
+	Row.BorderSizePixel = 0
+	Row.ZIndex = 68
+	Row.Parent = Page
+	AddRayfidelStyle(Row, 10, 0.24, Color3.fromRGB(56, 189, 248), 0.45, false)
+
+	local NameLbl = Instance.new("TextLabel")
+	NameLbl.Size = UDim2.new(0.62, -8, 1, 0)
+	NameLbl.Position = UDim2.new(0, 10, 0, 0)
+	NameLbl.BackgroundTransparency = 1
+	NameLbl.Text = LabelText
+	NameLbl.TextColor3 = Color3.fromRGB(226, 232, 240)
+	NameLbl.Font = Enum.Font.GothamSemibold
+	NameLbl.TextSize = 11
+	NameLbl.TextXAlignment = Enum.TextXAlignment.Left
+	NameLbl.ZIndex = 69
+	NameLbl.Parent = Row
+
+	local Box = Instance.new("TextBox")
+	Box.Size = UDim2.new(0, 96, 0, 26)
+	Box.Position = UDim2.new(1, -106, 0.5, -13)
+	Box.BackgroundColor3 = Color3.fromRGB(12, 16, 30)
+	Box.BorderSizePixel = 0
+	Box.Text = tostring(val)
+	Box.PlaceholderText = "Nhập số..."
+	Box.PlaceholderColor3 = Color3.fromRGB(100, 116, 139)
+	Box.TextColor3 = Color3.fromRGB(52, 211, 153)
+	Box.ClearTextOnFocus = false
+	Box.Font = Enum.Font.Code
+	Box.TextSize = 12
+	Box.ZIndex = 70
+	Box.Parent = Row
+	AddRayfidelStyle(Box, 7, 0.18, Color3.fromRGB(52, 211, 153), 0.45, false)
+
+	Box.FocusLost:Connect(function()
+		local num = tonumber(tostring(Box.Text or ""):gsub(",", "."))
+		if num then
+			val = math.clamp(num, MinVal, MaxVal)
+			Box.Text = tostring(val)
+			pcall(OnChange, val)
+		else
+			Box.Text = tostring(val)
+		end
+	end)
+
+	return {Get = function() return val end}
+end
+
+local function AddTextInput(Page, LabelText, InitialText, OnChange)
+	local txtVal = InitialText
+	local Row = Instance.new("Frame")
+	Row.Size = UDim2.new(1, -4, 0, 38)
+	Row.BackgroundColor3 = Color3.fromRGB(18, 23, 40)
+	Row.BorderSizePixel = 0
+	Row.ZIndex = 68
+	Row.Parent = Page
+	AddRayfidelStyle(Row, 10, 0.24, Color3.fromRGB(56, 189, 248), 0.45, false)
+
+	local NameLbl = Instance.new("TextLabel")
+	NameLbl.Size = UDim2.new(0.42, -6, 1, 0)
+	NameLbl.Position = UDim2.new(0, 10, 0, 0)
+	NameLbl.BackgroundTransparency = 1
+	NameLbl.Text = LabelText
+	NameLbl.TextColor3 = Color3.fromRGB(226, 232, 240)
+	NameLbl.Font = Enum.Font.GothamSemibold
+	NameLbl.TextSize = 11
+	NameLbl.TextXAlignment = Enum.TextXAlignment.Left
+	NameLbl.ZIndex = 69
+	NameLbl.Parent = Row
+
+	local Box = Instance.new("TextBox")
+	Box.Size = UDim2.new(0.56, -12, 0, 26)
+	Box.Position = UDim2.new(0.44, 4, 0.5, -13)
+	Box.BackgroundColor3 = Color3.fromRGB(12, 16, 30)
+	Box.BorderSizePixel = 0
+	Box.Text = tostring(txtVal)
+	Box.PlaceholderText = "Nhập chữ bảng ghi..."
+	Box.PlaceholderColor3 = Color3.fromRGB(100, 116, 139)
+	Box.TextColor3 = Color3.fromRGB(253, 224, 71)
+	Box.ClearTextOnFocus = false
+	Box.Font = Enum.Font.GothamBold
+	Box.TextSize = 11
+	Box.ZIndex = 70
+	Box.Parent = Row
+	AddRayfidelStyle(Box, 7, 0.18, Color3.fromRGB(250, 204, 21), 0.45, false)
+
+	Box.FocusLost:Connect(function()
+		txtVal = tostring(Box.Text or "Bảng ghi JJS")
+		pcall(OnChange, txtVal)
+	end)
+
+	return {Get = function() return txtVal end}
+end
+
+local function AddStepper(Page, LabelText, InitialVal, MinVal, MaxVal, StepVal, OnChange)
+	local val = InitialVal
+	local Row = Instance.new("Frame")
+	Row.Size = UDim2.new(1, -4, 0, 38)
+	Row.BackgroundColor3 = Color3.fromRGB(18, 23, 40)
+	Row.BorderSizePixel = 0
+	Row.ZIndex = 68
+	Row.Parent = Page
+	AddRayfidelStyle(Row, 10, 0.24, Color3.fromRGB(168, 85, 247), 0.45, false)
+
+	local NameLbl = Instance.new("TextLabel")
+	NameLbl.Size = UDim2.new(0.56, -8, 1, 0)
+	NameLbl.Position = UDim2.new(0, 10, 0, 0)
+	NameLbl.BackgroundTransparency = 1
+	NameLbl.Text = LabelText
+	NameLbl.TextColor3 = Color3.fromRGB(226, 232, 240)
+	NameLbl.Font = Enum.Font.GothamSemibold
+	NameLbl.TextSize = 11
+	NameLbl.TextXAlignment = Enum.TextXAlignment.Left
+	NameLbl.ZIndex = 69
+	NameLbl.Parent = Row
+
+	local MinusBtn = Instance.new("TextButton")
+	MinusBtn.Size = UDim2.new(0, 28, 0, 24)
+	MinusBtn.Position = UDim2.new(1, -124, 0.5, -12)
+	MinusBtn.BackgroundColor3 = Color3.fromRGB(30, 36, 58)
+	MinusBtn.Text = "-"
+	MinusBtn.TextColor3 = Color3.fromRGB(251, 113, 133)
+	MinusBtn.Font = Enum.Font.GothamBold
+	MinusBtn.TextSize = 14
+	MinusBtn.ZIndex = 70
+	MinusBtn.Parent = Row
+	AddRayfidelStyle(MinusBtn, 7, 0.2, nil, nil, false)
+
+	local ValLbl = Instance.new("TextLabel")
+	ValLbl.Size = UDim2.new(0, 54, 0, 24)
+	ValLbl.Position = UDim2.new(1, -92, 0.5, -12)
+	ValLbl.BackgroundColor3 = Color3.fromRGB(12, 16, 30)
+	ValLbl.Text = string.format("%.2f", val)
+	ValLbl.TextColor3 = Color3.fromRGB(103, 232, 249)
+	ValLbl.Font = Enum.Font.Code
+	ValLbl.TextSize = 12
+	ValLbl.ZIndex = 70
+	ValLbl.Parent = Row
+	AddRayfidelStyle(ValLbl, 7, 0.2, nil, nil, false)
+
+	local PlusBtn = Instance.new("TextButton")
+	PlusBtn.Size = UDim2.new(0, 28, 0, 24)
+	PlusBtn.Position = UDim2.new(1, -34, 0.5, -12)
+	PlusBtn.BackgroundColor3 = Color3.fromRGB(30, 36, 58)
+	PlusBtn.Text = "+"
+	PlusBtn.TextColor3 = Color3.fromRGB(52, 211, 153)
+	PlusBtn.Font = Enum.Font.GothamBold
+	PlusBtn.TextSize = 14
+	PlusBtn.ZIndex = 70
+	PlusBtn.Parent = Row
+	AddRayfidelStyle(PlusBtn, 7, 0.2, nil, nil, false)
+
+	local function ApplyValue(nextVal)
+		val = math.clamp(math.floor((nextVal * 100) + 0.5) / 100, MinVal, MaxVal)
+		ValLbl.Text = string.format("%.2f", val)
+		pcall(OnChange, val)
+	end
+
+	MinusBtn.MouseButton1Click:Connect(function() ApplyValue(val - StepVal) end)
+	PlusBtn.MouseButton1Click:Connect(function() ApplyValue(val + StepVal) end)
+	return {Get = function() return val end}
+end
+
+local function AddKeybind(Page, Text, DefaultKey, OnKeyPressed)
+	local CurrentKey = DefaultKey
+	local Binding = false
+
+	local Btn = Instance.new("TextButton")
+	Btn.Size = UDim2.new(1, -4, 0, 36)
+	Btn.BackgroundColor3 = Color3.fromRGB(16, 21, 38)
+	Btn.BorderSizePixel = 0
+	Btn.Text = "   " .. Text
+	Btn.TextColor3 = Color3.fromRGB(203, 213, 225)
+	Btn.Font = Enum.Font.GothamSemibold
+	Btn.TextSize = 11
+	Btn.TextXAlignment = Enum.TextXAlignment.Left
+	Btn.ZIndex = 68
+	Btn.Parent = Page
+	AddRayfidelStyle(Btn, 10, 0.24, Color3.fromRGB(168, 85, 247), 0.45, false)
+
+	local KeyBadge = Instance.new("TextLabel")
+	KeyBadge.Size = UDim2.new(0, 75, 0, 22)
+	KeyBadge.Position = UDim2.new(1, -83, 0.5, -11)
+	KeyBadge.BackgroundColor3 = Color3.fromRGB(30, 36, 58)
+	KeyBadge.Text = "[" .. CurrentKey.Name .. "]"
+	KeyBadge.TextColor3 = Color3.fromRGB(192, 132, 252)
+	KeyBadge.Font = Enum.Font.Code
+	KeyBadge.TextSize = 11
+	KeyBadge.ZIndex = 69
+	KeyBadge.Parent = Btn
+	AddRayfidelStyle(KeyBadge, 7, 0.2, nil, nil, false)
+
+	Btn.MouseButton1Click:Connect(function()
+		Binding = true
+		KeyBadge.Text = "[NHẤN PHÍM...]"
+		KeyBadge.TextColor3 = Color3.fromRGB(250, 204, 21)
+	end)
+
+	UserInputService.InputBegan:Connect(function(input, gameProcessed)
+		if not IsUnlocked or IsDestroyed then return end
+		if Binding and input.UserInputType == Enum.UserInputType.Keyboard then
+			if input.KeyCode ~= Enum.KeyCode.Unknown then
+				CurrentKey = input.KeyCode
+				KeyBadge.Text = "[" .. CurrentKey.Name .. "]"
+				KeyBadge.TextColor3 = Color3.fromRGB(192, 132, 252)
+				Binding = false
+			end
+			return
+		end
+		if not gameProcessed and not Binding and input.UserInputType == Enum.UserInputType.Keyboard then
+			if input.KeyCode == CurrentKey then
+				task.spawn(function() pcall(OnKeyPressed) end)
+			end
+		end
+	end)
+end
+
+-- ==========================================
+-- 5 TAB CHÍNH
+-- ==========================================
+local TabMove = CreateTab("Move & FPS")
+local TabCombat = CreateTab("AutoPlay & Gojo")
+local TabAimESP = CreateTab("Aimbot & ESP")
+local TabJJSInv = CreateTab("Kho Đồ JJS")
+local TabTarget = CreateTab("Chọn Target")
+
+local State = {
+	BypassRunning = false,
+	FlyActive = false,
+	DeadFlyActive = true,
+	NoclipActive = false,
+	SpeedActive = false,
+	FastWTele = true,
+	WSprintSpeed = 135,
+	TeleStepDist = 26,
+	SpinActive = false,
+	AntiKnockback = true,
+	AutoDodgeLowHP = false,
+	ReturnOnRespawn = true,
+	AutoHealEat = false,
+	HealThresholdPct = 70,
+	AutoPickupNear = false,
+	ShowExtraFloats = true,
+
+	-- ANTIBAN + JJS AWAKENING (G -> R) + R(x2) + N(HOLD)
+	AntiBanEnabled = true,
+	AutoRageGR = true,
+	RPressTwiceMode = true,
+	NHoldMode = true,
+	NHoldActive = false,
+
+	-- AUTO PLAY TOÀN DIỆN
+	AutoPlayFull = false,
+	AutoPlaySkills = true,
+	AutoPlayRespawnR = true,
+	AutoPlayOrbitDist = 1.65,
+	AutoPlaySat = 120,
+	AutoPlaySkillDelay = 0.42,
+
+	-- DỊCH CHUYỂN KILL ĐA HƯỚNG GOJO (SÁT 140) + DỪNG 0.20S -> CHẠY NHANH
+	TeleOmniGojo = false,
+	TeleOmniSat = 140,
+	TeleOmniUltraDist = 0.55,
+	TeleOmniAttackWindow = 0.35,
+	TeleOmniPauseDuration = 0.20,
+	TeleOmniSprintDuration = 0.45,
+	TeleOmniSprintSpeed = 185,
+	TeleOmniSessionId = 0,
+
+	-- GỘP NGƯỜI CHƠI LẠI 1 CHỖ + TỰ GÂY DAME (PHÍM 8 / Z)
+	BringAndDamageAll = false,
+	BringFrontDist = 4.2,
+	BringHeightOffset = 0.0,
+	BringLockAnchored = true,
+
+	-- HITBOX EXPANDER
+	HitboxExpand = false,
+	HitboxSize = 18,
+
+	-- GOJO & KILL
+	Gojo02 = false,
+	GojoSessionId = 0,
+	GojoAutoSkill = true,
+	GojoBehindDist = 1.05,
+	GojoSat = 140,
+	KillSat = 65,
+	ForceDamageMode = true,
+	KillAll = false,
+	KillAllServerAlive = false,
+	KillAllSwitchInterval = 0.25,
+	AutoBlackHoleGR = false,
+	BlackHoleSessionId = 0,
+	AutoLSequence = true,
+
+	-- AIMBOT & ESP
+	Aimlock = false,
+	LockCamToTarget = true,
+	ESP = false,
+	ESPLine = true,
+	ESPBox = true,
+	SelectedTargetModel = nil,
+	SelectedTargetLabel = nil,
+
+	-- KHO ĐỒ JJS
+	SignText = "PHUY HUB RAYFIDEL",
+	ReplaceThreatEmote = false,
+	AutoSniperScanTele = false
+}
+
+local SavedSurfaceCFrame = CFrame.new(0, 25, 0)
+local LastAliveCFrame = nil
+local GlobalSpinAngle = 0
+local GojoOrbitAngle = 0
+local AutoPlayAngle = 0
+local TeleOmniAngle = 0
+local TeleOmniDirStep = 0
+local TeleOmniCycleStart = 0
+local KillOrbitAngle = 0
+local DodgeOrbitAngle = 0
+local LastFlyPos = nil
+local LastGojoSkillTick = 0
+local LastAutoPlaySkillTick = 0
+local LastAutoRespawnRTick = 0
+local AutoPlaySkillIndex = 1
+local LastTeleOmniSkillTick = 0
+local LastBringSkillTick = 0
+local LastAutoRageGRTick = 0
+local RDoubleTapBusy = false
+
+local KillAllCycleIndex = 1
+local KillAllCurrentPlayer = nil
+local KillAllLastSwitchTick = 0
+
+local StatusBanner = Instance.new("TextLabel")
+StatusBanner.Size = UDim2.new(1, -4, 0, 28)
+StatusBanner.BackgroundColor3 = Color3.fromRGB(24, 18, 46)
+StatusBanner.Text = "   JJS Nộ->G+R: ON | R(x2): ON | N(Hold): ON | AntiBan: ON"
+StatusBanner.TextColor3 = Color3.fromRGB(250, 204, 21)
+StatusBanner.Font = Enum.Font.Code
+StatusBanner.TextSize = 11
+StatusBanner.TextXAlignment = Enum.TextXAlignment.Left
+StatusBanner.ZIndex = 66
+StatusBanner.Parent = TabCombat
+AddRayfidelStyle(StatusBanner, 8, 0.2, Color3.fromRGB(168, 85, 247), 0.45, false)
+
+local function RefreshStatus()
+	StatusBanner.Text = string.format(
+		"   JJS Nộ->G+R:%s | R(x2):%s | N(Hold):%s | AntiBan:%s",
+		State.AutoRageGR and "ON" or "OFF",
+		State.RPressTwiceMode and "ON" or "OFF",
+		State.NHoldMode and "ON" or "OFF",
+		State.AntiBanEnabled and "ON" or "OFF"
+	)
+end
+
+local function IsCharacterAlive(char)
+	if not char or not char.Parent then return false end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local hrp = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")
+	if not hum or not hrp then return false end
+	if hum.Health <= 0 then return false end
+	if hum:GetState() == Enum.HumanoidStateType.Dead then return false end
+	if hrp.Position.Y <= -200 then return false end
+	return true
+end
+
+local function HoldKeyDown(keyCode)
+	pcall(function()
+		if VirtualInputManager then
+			VirtualInputManager:SendKeyEvent(true, keyCode, false, game)
+		end
+	end)
+end
+
+local function ReleaseKeyTap(keyCode)
+	pcall(function()
+		if VirtualInputManager then
+			VirtualInputManager:SendKeyEvent(false, keyCode, false, game)
+		end
+	end)
+end
+
+local function SetNHoldState(active)
+	if active then
+		if not State.NHoldActive then
+			State.NHoldActive = true
+			HoldKeyDown(Enum.KeyCode.N)
+		end
+	else
+		if State.NHoldActive then
+			State.NHoldActive = false
+			ReleaseKeyTap(Enum.KeyCode.N)
+		end
+	end
+end
+
+local function PressRTwiceClean()
+	if RDoubleTapBusy then return end
+	RDoubleTapBusy = true
+	task.spawn(function()
+		ReleaseKeyTap(Enum.KeyCode.R)
+		HoldKeyDown(Enum.KeyCode.R)
+		task.wait(0.025)
+		ReleaseKeyTap(Enum.KeyCode.R)
+		task.wait(0.07)
+		HoldKeyDown(Enum.KeyCode.R)
+		task.wait(0.025)
+		ReleaseKeyTap(Enum.KeyCode.R)
+		RDoubleTapBusy = false
+	end)
+end
+
+local function TriggerFullRageGR()
+	if (tick() - LastAutoRageGRTick) < 1.5 then return end
+	LastAutoRageGRTick = tick()
+	task.spawn(function()
+		StatusBanner.Text = "   JJS Đầy Awakening -> Nhấn [G] rồi [R]..."
+		ReleaseKeyTap(Enum.KeyCode.G)
+		HoldKeyDown(Enum.KeyCode.G)
+		task.wait(0.035)
+		ReleaseKeyTap(Enum.KeyCode.G)
+		task.wait(0.10)
+		if State.RPressTwiceMode then
+			PressRTwiceClean()
+		else
+			ReleaseKeyTap(Enum.KeyCode.R)
+			HoldKeyDown(Enum.KeyCode.R)
+			task.wait(0.03)
+			ReleaseKeyTap(Enum.KeyCode.R)
+		end
+	end)
+end
+
+-- ==========================================
+-- QUÉT THANH AWAKENING / NỘ JUJUTSU SHENANIGANS
+-- ==========================================
+local JJS_RAGE_KEYWORDS = {
+	"awaken", "awakening", "ult", "ultimate", "rage", "nộ", "no",
+	"meter", "domain", "energy", "cursed", "special", "bar"
+}
+
+local function IsRageBarFull()
+	local char = LocalPlayer.Character
+	if char then
+		for attrName, attrVal in pairs(char:GetAttributes()) do
+			local low = string.lower(tostring(attrName))
+			if type(attrVal) == "number" and attrVal >= 98 then
+				for _, kw in ipairs(JJS_RAGE_KEYWORDS) do
+					if string.find(low, kw, 1, true) then
+						return true
+					end
+				end
+			elseif attrVal == true and (string.find(low, "awaken", 1, true) or string.find(low, "ult", 1, true)) then
+				return true
+			end
+		end
+	end
+
+	local containers = {LocalPlayer:FindFirstChild("leaderstats"), LocalPlayer, char}
+	for _, c in ipairs(containers) do
+		if c then
+			for _, obj in ipairs(c:GetDescendants()) do
+				if obj:IsA("NumberValue") or obj:IsA("IntValue") then
+					local low = string.lower(obj.Name)
+					for _, kw in ipairs(JJS_RAGE_KEYWORDS) do
+						if string.find(low, kw, 1, true) then
+							local maxAttr = obj:GetAttribute("Max") or obj:GetAttribute("MaxValue") or 100
+							if tonumber(maxAttr) and tonumber(maxAttr) > 0 and obj.Value >= (tonumber(maxAttr) * 0.98) then
+								return true
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	local fullFound = false
+	pcall(function()
+		for _, g in ipairs(PlayerGui:GetDescendants()) do
+			if g ~= ScreenGui and g ~= OverlayGui and not g:IsDescendantOf(ScreenGui) and not g:IsDescendantOf(OverlayGui) then
+				if g:IsA("Frame") and g.Visible then
+					local pName = string.lower(tostring(g.Name) .. " " .. tostring(g.Parent and g.Parent.Name or ""))
+					local isAwakenNamed = false
+					for _, kw in ipairs(JJS_RAGE_KEYWORDS) do
+						if string.find(pName, kw, 1, true) then
+							isAwakenNamed = true
+							break
+						end
+					end
+					local isBottomHudBar = false
+					pcall(function()
+						if g.AbsoluteSize.X >= 110 and g.AbsoluteSize.Y >= 4 and g.AbsoluteSize.Y <= 36 then
+							if g.Size.X.Scale >= 0.96 and g.Parent and g.Parent:IsA("GuiObject") then
+								local absY = g.Parent.AbsolutePosition.Y
+								local vpY = Camera.ViewportSize.Y
+								if vpY > 0 and (absY / vpY) >= 0.72 then
+									isBottomHudBar = true
+								end
+							end
+						end
+					end)
+
+					if (isAwakenNamed and g.Size.X.Scale >= 0.96) or isBottomHudBar then
+						fullFound = true
+						break
+					end
+				elseif g:IsA("TextLabel") and g.Visible then
+					local txt = string.lower(tostring(g.Text or ""))
+					if string.find(txt, "awakening", 1, true) or string.find(txt, "100%", 1, true) or string.find(txt, "ultimate", 1, true) then
+						local combo = string.lower(tostring(g.Name) .. " " .. tostring(g.Parent and g.Parent.Name or "") .. " " .. txt)
+						for _, kw in ipairs(JJS_RAGE_KEYWORDS) do
+							if string.find(combo, kw, 1, true) then
+								fullFound = true
+								break
+							end
+						end
+					end
+				end
+			end
+			if fullFound then break end
+		end
+	end)
+	return fullFound
+end
+
+-- ==========================================
+-- ANTIBAN GUARD
+-- ==========================================
+pcall(function()
+	if type(hookmetamethod) == "function" and type(getnamecallmethod) == "function" then
+		local oldNamecall
+		oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+			if State.AntiBanEnabled and not IsDestroyed and self == LocalPlayer then
+				local m = getnamecallmethod()
+				if m == "Kick" or m == "kick" then
+					return nil
+				end
+			end
+			return oldNamecall(self, ...)
+		end)
+	end
+end)
+
+GuiService.ErrorMessageChanged:Connect(function(msg)
+	if State.AntiBanEnabled and msg and #tostring(msg) > 0 then
+		State.AutoPlayFull = false
+		State.TeleOmniGojo = false
+		State.BringAndDamageAll = false
+		State.KillAllServerAlive = false
+		SetNHoldState(false)
+		pcall(function()
+			local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+			local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+			if hum then hum.WalkSpeed = 16 hum.AutoRotate = true end
+			if hrp then hrp.AssemblyLinearVelocity = Vector3.zero end
+		end)
+	end
+end)
+
+local function ReleaseGojoSkillKeys()
+	ReleaseKeyTap(Enum.KeyCode.One)
+	ReleaseKeyTap(Enum.KeyCode.Two)
+	ReleaseKeyTap(Enum.KeyCode.Three)
+	ReleaseKeyTap(Enum.KeyCode.Four)
+	ReleaseKeyTap(Enum.KeyCode.G)
+	ReleaseKeyTap(Enum.KeyCode.R)
+	SetNHoldState(false)
+end
+
+local function TapSingleKeyClean(keyCode)
+	pcall(function()
+		if VirtualInputManager then
+			VirtualInputManager:SendKeyEvent(true, keyCode, false, game)
+			task.wait(0.018)
+			VirtualInputManager:SendKeyEvent(false, keyCode, false, game)
+		end
+	end)
+end
+
+local function TapGojoSkillKey(keyCode, sid)
+	if (not State.Gojo02 and not State.TeleOmniGojo and not State.BringAndDamageAll and not State.AutoPlayFull) or (State.Gojo02 and State.GojoSessionId ~= sid) or IsDestroyed then return end
+	if keyCode == Enum.KeyCode.R and State.RPressTwiceMode then
+		PressRTwiceClean()
+		return
+	end
+	if keyCode == Enum.KeyCode.N and State.NHoldMode then
+		SetNHoldState(true)
+		return
+	end
+	TapSingleKeyClean(keyCode)
+end
+
+local function TapGThenRNoHold()
+	ReleaseKeyTap(Enum.KeyCode.G)
+	ReleaseKeyTap(Enum.KeyCode.R)
+	TapSingleKeyClean(Enum.KeyCode.G)
+	task.wait(0.09)
+	if State.RPressTwiceMode then
+		PressRTwiceClean()
+	else
+		TapSingleKeyClean(Enum.KeyCode.R)
+		ReleaseKeyTap(Enum.KeyCode.R)
+	end
+	ReleaseKeyTap(Enum.KeyCode.G)
+end
+
+-- ==========================================
+-- TỰ HỒI MÁU / ĂN ĐỒ & NHẶT ĐỒ GẦN
+-- ==========================================
+local HEAL_KEYWORDS = {
+	"heal", "med", "potion", "bandage", "food", "eat", "berry", "apple",
+	"meat", "steak", "soup", "bread", "hp", "health", "máu", "mau", "ăn", "an", "soda"
+}
+
+local function TriggerHealOrEatOnce()
+	local char = LocalPlayer.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local bp = LocalPlayer:FindFirstChild("Backpack")
+	if not char or not hum or hum.Health <= 0 or not bp then return false end
+
+	for _, tool in ipairs(bp:GetChildren()) do
+		if tool:IsA("Tool") and tool.Name ~= "Bảng ghi" then
+			local low = string.lower(tool.Name)
+			local matched = false
+			for _, kw in ipairs(HEAL_KEYWORDS) do
+				if string.find(low, kw, 1, true) then
+					matched = true
+					break
+				end
+			end
+			if matched then
+				pcall(function()
+					hum:EquipTool(tool)
+					task.wait(0.06)
+					tool:Activate()
+				end)
+				return true
+			end
+		end
+	end
+	return false
+end
+
+local function TriggerNearbyPromptsAndClicks(maxRadius)
+	local char = LocalPlayer.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if not hrp then return 0 end
+	local count = 0
+	local rad = maxRadius or 18
+	pcall(function()
+		for _, desc in ipairs(workspace:GetDescendants()) do
+			if not desc:IsDescendantOf(char) then
+				if desc:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
+					local p = desc.Parent
+					local pos = p and (p:IsA("BasePart") and p.Position or (p:IsA("Model") and p.PrimaryPart and p.PrimaryPart.Position))
+					if pos and (pos - hrp.Position).Magnitude <= math.max(rad, desc.MaxActivationDistance + 6) then
+						fireproximityprompt(desc)
+						count = count + 1
+					end
+				elseif desc:IsA("ClickDetector") and type(fireclickdetector) == "function" then
+					local p = desc.Parent
+					local pos = p and (p:IsA("BasePart") and p.Position or (p:IsA("Model") and p.PrimaryPart and p.PrimaryPart.Position))
+					if pos and (pos - hrp.Position).Magnitude <= math.max(rad, desc.MaxActivationDistance + 6) then
+						fireclickdetector(desc)
+						count = count + 1
+					end
+				end
+			end
+		end
+	end)
+	return count
+end
+
+-- ==========================================
+-- ÉP GÂY DAME & HITBOX EXPANDER
+-- ==========================================
+local ATTACK_REMOTE_KEYWORDS = {
+	"hit", "damage", "dmg", "attack", "swing", "punch", "kick", "strike",
+	"skill", "ability", "combat", "m1", "hurt", "slash", "shoot"
+}
+
+local CachedAttackRemotes = {}
+local LastRemoteScanTick = 0
+
+local function RefreshAttackRemotes()
+	if (tick() - LastRemoteScanTick) < 3.0 and #CachedAttackRemotes > 0 then
+		return CachedAttackRemotes
+	end
+	LastRemoteScanTick = tick()
+	table.clear(CachedAttackRemotes)
+
+	local roots = {ReplicatedStorage, workspace, LocalPlayer.Character}
+	for _, root in ipairs(roots) do
+		if root then
+			pcall(function()
+				for _, d in ipairs(root:GetDescendants()) do
+					if d:IsA("RemoteEvent") or d:IsA("RemoteFunction") then
+						local low = string.lower(d.Name)
+						for _, kw in ipairs(ATTACK_REMOTE_KEYWORDS) do
+							if string.find(low, kw, 1, true) then
+								table.insert(CachedAttackRemotes, d)
+								break
+							end
+						end
+					end
+				end
+			end)
+		end
+	end
+	return CachedAttackRemotes
+end
+
+local function ForceFireAttackRemotes(targetModel, targetRoot, targetHum)
+	if not State.ForceDamageMode or not targetModel or not targetRoot then return end
+	local remotes = RefreshAttackRemotes()
+	local myChar = LocalPlayer.Character
+	local myHrp = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	local hitPart = targetModel:FindFirstChild("HumanoidRootPart") or targetModel:FindFirstChild("Head") or targetRoot
+
+	for i = 1, math.min(#remotes, 14) do
+		local rem = remotes[i]
+		if rem and rem.Parent then
+			pcall(function()
+				if rem:IsA("RemoteEvent") then
+					rem:FireServer(targetModel)
+					rem:FireServer(targetHum)
+					rem:FireServer(hitPart, targetRoot.Position)
+					rem:FireServer(targetRoot.Position, myHrp and myHrp.CFrame.LookVector or Vector3.new(0, 0, -1))
+					rem:FireServer({Target = targetModel, Humanoid = targetHum, RootPart = targetRoot, Position = targetRoot.Position})
+				elseif rem:IsA("RemoteFunction") then
+					task.spawn(function()
+						pcall(function() rem:InvokeServer(targetModel) end)
+						pcall(function() rem:InvokeServer(hitPart, targetRoot.Position) end)
+					end)
+				end
+			end)
+		end
+	end
+end
+
+local LastAttackTick = 0
+local function SafeAutoAttack(satVal, targetModel, targetRoot, targetHum)
+	if IsDestroyed then return end
+	local rate = math.clamp(tonumber(satVal) or 65, 1, 200)
+	local delaySec = math.max(0.012, 0.055 - (rate * 0.00035))
+	if State.AntiBanEnabled then
+		delaySec = math.max(0.025, delaySec)
+	end
+	if (tick() - LastAttackTick) < delaySec then return end
+	LastAttackTick = tick()
+
+	local char = LocalPlayer.Character
+	if not char then return end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local backpack = LocalPlayer:FindFirstChild("Backpack")
+
+	local equippedTool = char:FindFirstChildOfClass("Tool")
+	if not equippedTool and backpack then
+		for _, t in ipairs(backpack:GetChildren()) do
+			if t:IsA("Tool") and t.Name ~= "Bảng ghi" then
+				pcall(function()
+					if hum then hum:EquipTool(t) else t.Parent = char end
+				end)
+				equippedTool = t
+				break
+			end
+		end
+	end
+
+	if equippedTool and equippedTool.Name ~= "Bảng ghi" then
+		pcall(function()
+			equippedTool:Activate()
+		end)
+	end
+
+	pcall(function()
+		if VirtualInputManager then
+			local vp = Camera.ViewportSize
+			local cx, cy = vp.X * 0.5, vp.Y * 0.5
+			VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, true, game, 1)
+			VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, false, game, 1)
+		end
+	end)
+
+	if State.ForceDamageMode and targetModel and targetRoot then
+		ForceFireAttackRemotes(targetModel, targetRoot, targetHum)
+	end
+end
+
+local function ApplyHitboxToAllPlayers(enabled)
+	local sz = math.clamp(tonumber(State.HitboxSize) or 18, 2, 80)
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Character then
+			local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
+			if hrp and hrp:IsA("BasePart") then
+				pcall(function()
+					if enabled and IsCharacterAlive(plr.Character) then
+						hrp.Size = Vector3.new(sz, sz, sz)
+						hrp.Transparency = 0.72
+						hrp.BrickColor = BrickColor.new("Royal purple")
+						hrp.Material = Enum.Material.Neon
+						hrp.CanCollide = false
+					else
+						hrp.Size = Vector3.new(2, 2, 1)
+						hrp.Transparency = 1
+						hrp.Material = Enum.Material.Plastic
+					end
+				end)
+			end
+		end
+	end
+end
+
+-- ==========================================
+-- GỘP TẤT CẢ NGƯỜI CHƠI LẠI 1 CHỖ + TỰ GÂY DAME
+-- ==========================================
+local function ReleaseBroughtPlayers()
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Character then
+			local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
+			if hrp then
+				pcall(function()
+					hrp.Anchored = false
+				end)
+			end
+		end
+	end
+end
+
+local function BringAllPlayersToOneSpotAndDamage(myChar, myHrp, myHum)
+	if not myChar or not myHrp or not myHum then return 0 end
+	local frontDist = math.clamp(tonumber(State.BringFrontDist) or 4.2, 1.0, 18.0)
+	local hOffset = math.clamp(tonumber(State.BringHeightOffset) or 0.0, -5.0, 10.0)
+	local lookDir = myHrp.CFrame.LookVector
+	local flatLook = Vector3.new(lookDir.X, 0, lookDir.Z)
+	if flatLook.Magnitude < 0.05 then flatLook = Vector3.new(0, 0, -1) else flatLook = flatLook.Unit end
+
+	local gatherPos = myHrp.Position + (flatLook * frontDist) + Vector3.new(0, hOffset, 0)
+	local gatheredTargets = {}
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and IsCharacterAlive(plr.Character) then
+			local tChar = plr.Character
+			local tHrp = tChar:FindFirstChild("HumanoidRootPart") or tChar:FindFirstChild("Torso") or tChar:FindFirstChild("UpperTorso")
+			local tHum = tChar:FindFirstChildOfClass("Humanoid")
+			if tHrp and tHum then
+				pcall(function()
+					tHrp.AssemblyLinearVelocity = Vector3.zero
+					tHrp.AssemblyAngularVelocity = Vector3.zero
+					tHrp.Anchored = State.BringLockAnchored
+					local targetCf = CFrame.new(gatherPos, myHrp.Position)
+					tChar:PivotTo(targetCf)
+					tHrp.CFrame = targetCf
+					for _, part in ipairs(tChar:GetDescendants()) do
+						if part:IsA("BasePart") then
+							part.CanCollide = false
+						end
+					end
+				end)
+				table.insert(gatheredTargets, {Char = tChar, Root = tHrp, Hum = tHum})
+			end
+		end
+	end
+
+	if #gatheredTargets > 0 then
+		myHrp.CFrame = CFrame.new(myHrp.Position, Vector3.new(gatherPos.X, myHrp.Position.Y, gatherPos.Z))
+		local primary = gatheredTargets[1]
+		SafeAutoAttack(math.max(State.KillSat, 110), primary.Char, primary.Root, primary.Hum)
+
+		for i = 2, math.min(#gatheredTargets, 14) do
+			local extra = gatheredTargets[i]
+			ForceFireAttackRemotes(extra.Char, extra.Root, extra.Hum)
+		end
+
+		if (tick() - LastBringSkillTick) >= 0.55 then
+			LastBringSkillTick = tick()
+			task.spawn(function()
+				TapGojoSkillKey(Enum.KeyCode.One, State.GojoSessionId)
+				TapGojoSkillKey(Enum.KeyCode.Two, State.GojoSessionId)
+				TapGojoSkillKey(Enum.KeyCode.Three, State.GojoSessionId)
+				TapGojoSkillKey(Enum.KeyCode.Four, State.GojoSessionId)
+			end)
+		end
+	end
+
+	return #gatheredTargets
+end
+
+-- ==========================================
+-- QUÉT & DỊCH CHUYỂN TỚI SÚNG TỈA TRONG SERVER
+-- ==========================================
+local SNIPER_KEYWORDS = {
+	"sniper", "rifle", "awp", "awm", "barrett", "kar98", "m24", "svd", "dragunov",
+	"railgun", "marksman", "súng tỉa", "sung tia", "súng ngắm", "sung ngam", "tia"
+}
+
+local function IsSniperName(str)
+	local low = string.lower(tostring(str or ""))
+	for _, kw in ipairs(SNIPER_KEYWORDS) do
+		if string.find(low, kw, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
+local function IsHeldByOtherPlayer(inst)
+	local myChar = LocalPlayer.Character
+	local myBp = LocalPlayer:FindFirstChild("Backpack")
+	if (myChar and inst:IsDescendantOf(myChar)) or (myBp and inst:IsDescendantOf(myBp)) then
+		return true
+	end
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer then
+			if (plr.Character and inst:IsDescendantOf(plr.Character)) or (plr:FindFirstChild("Backpack") and inst:IsDescendantOf(plr:FindFirstChild("Backpack"))) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+local function GetWorldPositionOfInstance(inst)
+	if not inst then return nil, nil end
+	if inst:IsA("BasePart") then
+		return inst.Position, inst
+	end
+	if inst:IsA("Tool") then
+		local h = inst:FindFirstChild("Handle") or inst:FindFirstChildWhichIsA("BasePart", true)
+		if h then return h.Position, h end
+	end
+	if inst:IsA("Model") then
+		local p = inst.PrimaryPart or inst:FindFirstChild("Handle") or inst:FindFirstChildWhichIsA("BasePart", true)
+		if p then return p.Position, p end
+	end
+	local parentPart = inst:FindFirstAncestorWhichIsA("BasePart") or inst:FindFirstAncestorWhichIsA("Model")
+	if parentPart then
+		return GetWorldPositionOfInstance(parentPart)
+	end
+	return nil, nil
+end
+
+local function FindNearestSniperInServer()
+	local myChar = LocalPlayer.Character
+	local myHrp = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	if not myHrp then return nil, nil, nil end
+
+	local bestObj, bestPos, bestName = nil, nil, nil
+	local bestDist = math.huge
+
+	pcall(function()
+		for _, desc in ipairs(workspace:GetDescendants()) do
+			if not IsHeldByOtherPlayer(desc) then
+				local matched = IsSniperName(desc.Name)
+				if not matched and (desc:IsA("ProximityPrompt") or desc:IsA("ClickDetector")) then
+					local pObj = desc.Parent
+					if pObj and (IsSniperName(pObj.Name) or (desc:IsA("ProximityPrompt") and (IsSniperName(desc.ObjectText) or IsSniperName(desc.ActionText)))) then
+						matched = true
+					end
+				end
+				if matched then
+					local pos = GetWorldPositionOfInstance(desc)
+					if pos and pos.Y > -200 then
+						local d = (pos - myHrp.Position).Magnitude
+						if d < bestDist then
+							bestDist = d
+							bestObj = desc
+							bestPos = pos
+							bestName = desc.Name
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	return bestObj, bestPos, bestName
+end
+
+local function TeleportAndGrabSniper()
+	local char = LocalPlayer.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local backpack = LocalPlayer:FindFirstChild("Backpack")
+	if not char or not hrp then
+		return false, "Nhân vật chưa sẵn sàng!"
+	end
+
+	if backpack then
+		for _, t in ipairs(backpack:GetChildren()) do
+			if t:IsA("Tool") and IsSniperName(t.Name) then
+				if hum then pcall(function() hum:EquipTool(t) end) end
+				return true, "Đã trang bị súng tỉa từ túi: " .. t.Name
+			end
+		end
+	end
+
+	local sniperObj, sniperPos, sniperName = FindNearestSniperInServer()
+	if not sniperObj or not sniperPos then
+		return false, "Không tìm thấy súng tỉa trên map!"
+	end
+
+	pcall(function()
+		hrp.Anchored = false
+		hrp.AssemblyLinearVelocity = Vector3.zero
+		hrp.AssemblyAngularVelocity = Vector3.zero
+		hrp.CFrame = CFrame.new(sniperPos + Vector3.new(0, 2.2, 0))
+	end)
+
+	pcall(function()
+		local toolParent = sniperObj:IsA("Tool") and sniperObj or sniperObj:FindFirstAncestorOfClass("Tool")
+		if toolParent and backpack and toolParent.Parent == workspace then
+			toolParent.Parent = backpack
+			if hum then hum:EquipTool(toolParent) end
+		end
+		local searchRoot = sniperObj:IsA("BasePart") and sniperObj or (sniperObj.Parent or sniperObj)
+		for _, sub in ipairs(searchRoot:GetDescendants()) do
+			if sub:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
+				fireproximityprompt(sub)
+			elseif sub:IsA("ClickDetector") and type(fireclickdetector) == "function" then
+				fireclickdetector(sub)
+			end
+		end
+		if sniperObj:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
+			fireproximityprompt(sniperObj)
+		elseif sniperObj:IsA("ClickDetector") and type(fireclickdetector) == "function" then
+			fireclickdetector(sniperObj)
+		end
+	end)
+
+	return true, "Đã dịch chuyển tới súng tỉa: " .. tostring(sniperName)
+end
+
+-- ==========================================
+-- BIẾN EMOTE "ĐE DỌA" -> EMOTE "BẢNG GHI"
+-- ==========================================
+local SignEmoteAnimTrack = nil
+
+local function StopSignPose()
+	if SignEmoteAnimTrack then
+		pcall(function() SignEmoteAnimTrack:Stop() end)
+		SignEmoteAnimTrack = nil
+	end
+end
+
+local function EquipAndHoldSignTool(customText)
+	local char = LocalPlayer.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local backpack = LocalPlayer:FindFirstChild("Backpack")
+	if not char or not hum or not backpack then return end
+
+	local signLabel = tostring(customText or State.SignText or "PHUY HUB RAYFIDEL")
+	local existing = char:FindFirstChild("Bảng ghi") or backpack:FindFirstChild("Bảng ghi")
+	if existing then existing:Destroy() end
+
+	local tool = Instance.new("Tool")
+	tool.Name = "Bảng ghi"
+	tool.RequiresHandle = true
+	tool.CanBeDropped = false
+	tool.GripPos = Vector3.new(0, -1.1, 0)
+
+	local handle = Instance.new("Part")
+	handle.Name = "Handle"
+	handle.Size = Vector3.new(0.25, 2.2, 0.25)
+	handle.Color = Color3.fromRGB(120, 72, 32)
+	handle.Material = Enum.Material.Wood
+	handle.CanCollide = false
+	handle.Massless = true
+	handle.Parent = tool
+
+	local board = Instance.new("Part")
+	board.Name = "Board"
+	board.Size = Vector3.new(3.6, 2.0, 0.18)
+	board.Color = Color3.fromRGB(245, 241, 228)
+	board.Material = Enum.Material.SmoothPlastic
+	board.CanCollide = false
+	board.Massless = true
+	board.Parent = tool
+
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = handle
+	weld.Part1 = board
+	weld.Parent = handle
+	board.CFrame = handle.CFrame * CFrame.new(0, 1.5, 0)
+
+	local guiFront = Instance.new("SurfaceGui")
+	guiFront.Face = Enum.NormalId.Front
+	guiFront.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	guiFront.PixelsPerStud = 100
+	guiFront.Parent = board
+
+	local lblFront = Instance.new("TextLabel")
+	lblFront.Size = UDim2.new(1, -16, 1, -16)
+	lblFront.Position = UDim2.new(0, 8, 0, 8)
+	lblFront.BackgroundTransparency = 1
+	lblFront.Text = signLabel
+	lblFront.TextColor3 = Color3.fromRGB(15, 23, 42)
+	lblFront.Font = Enum.Font.GothamBlack
+	lblFront.TextScaled = true
+	lblFront.TextWrapped = true
+	lblFront.Parent = guiFront
+
+	local guiBack = guiFront:Clone()
+	guiBack.Face = Enum.NormalId.Back
+	guiBack.Parent = board
+
+	local anim = Instance.new("Animation")
+	anim.AnimationId = "rbxassetid://507770239"
+	tool.Equipped:Connect(function()
+		pcall(function()
+			local animator = hum:FindFirstChildOfClass("Animator") or hum
+			SignEmoteAnimTrack = animator:LoadAnimation(anim)
+			SignEmoteAnimTrack.Looped = true
+			SignEmoteAnimTrack:Play()
+		end)
+	end)
+	tool.Unequipped:Connect(StopSignPose)
+
+	tool.Parent = backpack
+	pcall(function() hum:EquipTool(tool) end)
+end
+
+local HookedThreatButtons = setmetatable({}, {__mode = "k"})
+
+local function ConvertThreatEmoteToSignEmote()
+	local convertedCount = 0
+	pcall(function()
+		for _, desc in ipairs(PlayerGui:GetDescendants()) do
+			if desc.Parent and not desc:IsDescendantOf(ScreenGui) and not desc:IsDescendantOf(OverlayGui) then
+				if desc:IsA("TextLabel") or desc:IsA("TextButton") then
+					local raw = tostring(desc.Text or "")
+					if string.find(raw, "Đe dọa", 1, true) or string.find(string.lower(raw), "đe dọa", 1, true) then
+						desc.Text = raw:gsub("Đe dọa", "Bảng ghi"):gsub("đe dọa", "Bảng ghi")
+						convertedCount = convertedCount + 1
+
+						local clickTarget = desc:IsA("GuiButton") and desc or desc:FindFirstAncestorWhichIsA("GuiButton")
+						if clickTarget and not HookedThreatButtons[clickTarget] then
+							HookedThreatButtons[clickTarget] = true
+							clickTarget.MouseButton1Click:Connect(function()
+								if State.ReplaceThreatEmote and not IsDestroyed then
+									task.defer(function()
+										EquipAndHoldSignTool(State.SignText)
+									end)
+								end
+							end)
+						end
+					end
+				end
+			end
+		end
+	end)
+	return convertedCount
+end
+
+-- ==========================================
+-- TÍNH TOÁN MỤC TIÊU & ÉP ÁP SÁT GÂY DAME
+-- ==========================================
+local function ForceCombatHitPose(char, hrp, hum, targetRoot, dt, isKill)
+	if not char or not hrp or not hum or not targetRoot then return end
+	hum.AutoRotate = false
+	hum.PlatformStand = false
+	hum.Sit = false
+
+	local sat = math.clamp(tonumber(isKill and State.KillSat or State.GojoSat) or 140, 1, 250)
+	if isKill then
+		KillOrbitAngle = (KillOrbitAngle + (dt or 0.016) * (sat * 1.45)) % (math.pi * 2)
+	else
+		GojoOrbitAngle = (GojoOrbitAngle + (dt or 0.016) * (sat * 1.75)) % (math.pi * 2)
+	end
+
+	local ang = isKill and KillOrbitAngle or GojoOrbitAngle
+	local radius = isKill
+		and (State.ForceDamageMode and 0.85 or 1.45)
+		or math.clamp(State.GojoBehindDist or 0.85, 0.45, 3.2)
+	local yOffset = isKill and 0.15 or (math.sin(ang * 2) * 0.25)
+	local hitPos = targetRoot.Position + Vector3.new(math.cos(ang) * radius, yOffset, math.sin(ang) * radius)
+	local cf = CFrame.new(hitPos, targetRoot.Position)
+
+	hrp.Anchored = false
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	hrp.AssemblyAngularVelocity = Vector3.zero
+	char:PivotTo(cf)
+	hrp.CFrame = cf
+
+	if State.ForceDamageMode or not isKill then
+		pcall(function()
+			for _, p in ipairs(char:GetDescendants()) do
+				if p:IsA("BasePart") then
+					p.CanCollide = false
+				end
+			end
+		end)
+	end
+end
+
+local OMNI_DIRECTIONS = {
+	Vector3.new(0, 0, 1),
+	Vector3.new(0, 0, -1),
+	Vector3.new(1, 0, 0),
+	Vector3.new(-1, 0, 0),
+	Vector3.new(0.707, 0.25, 0.707),
+	Vector3.new(-0.707, -0.15, 0.707),
+	Vector3.new(0.707, -0.15, -0.707),
+	Vector3.new(-0.707, 0.25, -0.707),
+}
+
+local function ForceOmniGojoUltraClosePose(char, hrp, hum, targetRoot, dt)
+	if not char or not hrp or not hum or not targetRoot then return end
+	hum.AutoRotate = false
+	hum.PlatformStand = false
+	hum.Sit = false
+
+	local sat = math.clamp(tonumber(State.TeleOmniSat) or 140, 1, 250)
+	local ultraDist = math.clamp(tonumber(State.TeleOmniUltraDist) or 0.55, 0.30, 2.0)
+
+	TeleOmniDirStep = (TeleOmniDirStep % #OMNI_DIRECTIONS) + 1
+	TeleOmniAngle = (TeleOmniAngle + (dt or 0.016) * (sat * 2.15)) % (math.pi * 2)
+
+	local baseDir = OMNI_DIRECTIONS[TeleOmniDirStep]
+	local spinOffset = Vector3.new(math.cos(TeleOmniAngle), math.sin(TeleOmniAngle * 2) * 0.3, math.sin(TeleOmniAngle))
+	local combinedDir = (baseDir + spinOffset * 0.45)
+	if combinedDir.Magnitude < 0.05 then combinedDir = Vector3.new(0, 0, 1) else combinedDir = combinedDir.Unit end
+
+	local hitPos = targetRoot.Position + (combinedDir * ultraDist)
+	local cf = CFrame.new(hitPos, targetRoot.Position)
+
+	hrp.Anchored = false
+	hrp.AssemblyLinearVelocity = Vector3.zero
+	hrp.AssemblyAngularVelocity = Vector3.zero
+	char:PivotTo(cf)
+	hrp.CFrame = cf
+
+	pcall(function()
+		for _, p in ipairs(char:GetDescendants()) do
+			if p:IsA("BasePart") then
+				p.CanCollide = false
+			end
+		end
+	end)
+end
+
+local function ResolveSelectedTarget()
+	local model = State.SelectedTargetModel
+	if model and IsCharacterAlive(model) then
+		local hum = model:FindFirstChildOfClass("Humanoid")
+		local root = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model:FindFirstChild("UpperTorso")
+		return model, root, hum
+	end
+	return nil, nil, nil
+end
+
+local function ResolveCombatTarget()
+	local selModel, selRoot, selHum = ResolveSelectedTarget()
+	if selModel and selRoot and selHum then
+		return selModel, selRoot, selHum
+	end
+	local myChar = LocalPlayer.Character
+	local myHrp = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	local refPos = myHrp and myHrp.Position or Camera.CFrame.Position
+	local bestModel, bestRoot, bestHum = nil, nil, nil
+	local bestDist = math.huge
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and IsCharacterAlive(plr.Character) then
+			local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+			local hrp = plr.Character:FindFirstChild("HumanoidRootPart") or plr.Character:FindFirstChild("Torso") or plr.Character:FindFirstChild("UpperTorso")
+			if hum and hrp then
+				local d = (hrp.Position - refPos).Magnitude
+				if d < bestDist then
+					bestDist = d
+					bestModel, bestRoot, bestHum = plr.Character, hrp, hum
+				end
+			end
+		end
+	end
+	return bestModel, bestRoot, bestHum
+end
+
+local function GetAliveServerPlayers()
+	local alive = {}
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and IsCharacterAlive(plr.Character) then
+			table.insert(alive, plr)
+		end
+	end
+	return alive
+end
+
+local function ResolveRotatingServerTarget()
+	local aliveList = GetAliveServerPlayers()
+	if #aliveList == 0 then
+		KillAllCurrentPlayer = nil
+		return nil, nil, nil, 0
+	end
+
+	local needAdvance = false
+	if not KillAllCurrentPlayer or not KillAllCurrentPlayer.Parent or not IsCharacterAlive(KillAllCurrentPlayer.Character) then
+		needAdvance = true
+	elseif (tick() - KillAllLastSwitchTick) >= (State.KillAllSwitchInterval or 0.25) then
+		needAdvance = true
+	end
+
+	if needAdvance then
+		KillAllLastSwitchTick = tick()
+		if #aliveList == 1 then
+			KillAllCycleIndex = 1
+		else
+			KillAllCycleIndex = (KillAllCycleIndex % #aliveList) + 1
+		end
+		KillAllCurrentPlayer = aliveList[KillAllCycleIndex]
+	end
+
+	if not KillAllCurrentPlayer or not IsCharacterAlive(KillAllCurrentPlayer.Character) then
+		KillAllCycleIndex = 1
+		KillAllCurrentPlayer = aliveList[1]
+	end
+
+	local char = KillAllCurrentPlayer.Character
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso")
+	return char, root, hum, #aliveList
+end
+
+local function FindHighBuildingSafeSpot()
+	local bestPart = nil
+	local highestY = -math.huge
+	pcall(function()
+		for _, obj in ipairs(workspace:GetChildren()) do
+			if obj:IsA("BasePart") and obj.Anchored and obj.CanCollide and obj.Transparency < 0.8 then
+				if obj.Size.X >= 10 and obj.Size.Z >= 10 and obj.Position.Y > 30 and obj.Position.Y < 450 then
+					if obj.Position.Y > highestY then
+						highestY = obj.Position.Y
+						bestPart = obj
+					end
+				end
+			end
+		end
+	end)
+	if bestPart then
+		return CFrame.new(bestPart.Position.X, bestPart.Position.Y + (bestPart.Size.Y / 2) + 3.5, bestPart.Position.Z)
+	end
+	local roof = workspace:FindFirstChild("PhuySkyRoof") or Instance.new("Part")
+	roof.Name = "PhuySkyRoof"
+	roof.Size = Vector3.new(40, 2, 40)
+	roof.Position = Vector3.new(120, 175, 120)
+	roof.Anchored = true
+	roof.CanCollide = true
+	roof.Transparency = 0.4
+	roof.Parent = workspace
+	return CFrame.new(120, 180, 120)
+end
+
+-- ==========================================
+-- TAB 1: MOVE & FPS + ANTIBAN
+-- ==========================================
+AddToggle(TabMove, "🛡️ AntiBan Guard (Chặn Kick Local + Giảm Lộ)", true, function(enabled)
+	State.AntiBanEnabled = enabled
+	RefreshStatus()
+end)
+
+AddToggle(TabMove, "Unlock 240 FPS + Anti-Lag", false, function(enabled)
+	pcall(function()
+		if setfpscap then setfpscap(240) end
+		if enabled then
+			settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+			Lighting.GlobalShadows = false
+			Lighting.FogEnd = 9e9
+		end
+	end)
+end)
+
+local SpinSpeed = 36
+local SpinToggle = AddToggle(TabMove, "1. Spin (Xoay Nhanh + Vẫn Chạy Được)", false, function(enabled)
+	State.SpinActive = enabled
+	if not enabled then
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.AutoRotate = true end
+	end
+end)
+
+local NoclipToggle = AddToggle(TabMove, "2. Noclip (Xuyên Tường)", false, function(enabled)
+	State.NoclipActive = enabled
+end)
+
+local SpeedToggle = AddToggle(TabMove, "3. Speed (Chạy W Nhanh)", false, function(enabled)
+	State.SpeedActive = enabled
+	if not enabled then
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.WalkSpeed = 16 end
+	end
+end)
+
+AddToggle(TabMove, "3b. Nhấn W Chạy + Tele Nhanh", true, function(enabled)
+	State.FastWTele = enabled
+end)
+
+local FlySpeed = 75
+local FlyToggle = AddToggle(TabMove, "4. Fly (Phím F - Bay Mượt PC / Mobile)", false, function(enabled)
+	State.FlyActive = enabled
+end)
+
+AddToggle(TabMove, "4b. Khi Chết Vẫn Bay Được (Dead Fly)", true, function(enabled)
+	State.DeadFlyActive = enabled
+end)
+
+AddToggle(TabMove, "4c. Chống Ngã & Chống Đẩy Lùi (Anti-Knockback)", true, function(enabled)
+	State.AntiKnockback = enabled
+end)
+
+AddToggle(TabMove, "4d. Tự Né Đòn Khi Máu Dưới 35%", false, function(enabled)
+	State.AutoDodgeLowHP = enabled
+end)
+
+AddToggle(TabMove, "4e. Hồi Sinh Tự Tele Về Vị Trí Cũ", true, function(enabled)
+	State.ReturnOnRespawn = enabled
+end)
+
+AddToggle(TabMove, "4f. Hiển Thị Các Nút Nổi Phụ", true, function(enabled)
+	State.ShowExtraFloats = enabled
+	if IsUnlocked and not IsDestroyed then
+		for _, btn in ipairs(ExtraFloatButtons) do
+			btn.Visible = enabled
+		end
+	end
+end)
+
+local BypassToggle
+BypassToggle = AddToggle(TabMove, "5. Bypass (Reset -> Chỗ Kín -> Tự Tắt)", false, function(enabled)
+	if not enabled then State.BypassRunning = false return end
+	if State.BypassRunning then return end
+	State.BypassRunning = true
+	local oldChar = LocalPlayer.Character
+	local curHrp = oldChar and oldChar:FindFirstChild("HumanoidRootPart")
+	if curHrp then SavedSurfaceCFrame = curHrp.CFrame end
+	local safeSpot = FindHighBuildingSafeSpot()
+	local hum = oldChar and oldChar:FindFirstChildOfClass("Humanoid")
+	if hum then hum.Health = 0 end
+	local timeout = tick()
+	repeat task.wait(0.1) until (LocalPlayer.Character and LocalPlayer.Character ~= oldChar and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")) or (tick() - timeout > 6) or not State.BypassRunning
+	task.wait(0.25)
+	local newHrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+	if newHrp and State.BypassRunning then
+		newHrp.AssemblyLinearVelocity = Vector3.zero
+		newHrp.CFrame = safeSpot
+	end
+	State.BypassRunning = false
+	BypassToggle.Set(false, true)
+end)
+
+AddKeybind(TabMove, "Phím Tắt PC: Bật/Tắt Fly (F)", Enum.KeyCode.F, function() FlyToggle.Set(not FlyToggle.Get(), false) end)
+AddKeybind(TabMove, "Phím Tắt PC: Bật/Tắt Spin (V)", Enum.KeyCode.V, function() SpinToggle.Set(not SpinToggle.Get(), false) end)
+AddKeybind(TabMove, "Phím Tắt PC: Bật/Tắt Noclip (M)", Enum.KeyCode.M, function() NoclipToggle.Set(not NoclipToggle.Get(), false) end)
+
+-- ==========================================
+-- TAB 2: AUTO PLAY + JJS AWAKENING (G -> R) + R(x2) + N(HOLD)
+-- ==========================================
+AddToggle(TabCombat, "🔥 JJS Đầy Thanh Nộ (Awakening) Tự Nhấn [G] Rồi [R]", true, function(enabled)
+	State.AutoRageGR = enabled
+	RefreshStatus()
+end)
+
+AddToggle(TabCombat, "⚡ R Nhấn 2 Lần (Khi Bấm R / Kích Nộ)", true, function(enabled)
+	State.RPressTwiceMode = enabled
+	RefreshStatus()
+end)
+
+AddToggle(TabCombat, "📌 N Nhấn 1 Lần & Giữ Nguyên (Phím N)", true, function(enabled)
+	State.NHoldMode = enabled
+	if not enabled then
+		SetNHoldState(false)
+	end
+	RefreshStatus()
+end)
+
+AddButton(TabCombat, "Test Đầy Nộ JJS Ngay (Nhấn G -> R)", "G -> R", function()
+	LastAutoRageGRTick = 0
+	TriggerFullRageGR()
+end)
+
+local AutoPlayToggle = AddToggle(TabCombat, "🤖 Auto Play Toàn Diện (Tự Đánh + Dùng Chiêu + Nhấn R Hồi Sinh)", false, function(enabled)
+	State.AutoPlayFull = enabled
+	AutoPlayFloatBtn.TextColor3 = enabled and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(74, 222, 128)
+	if enabled then
+		StatusBanner.Text = "   AutoPlay [P]: Tự đánh + xả chiêu + nhấn R hồi sinh!"
+	else
+		ReleaseGojoSkillKeys()
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.WalkSpeed = 16
+			hum.AutoRotate = true
+		end
+		RefreshStatus()
+	end
+end)
+
+AutoPlayFloatBtn.MouseButton1Click:Connect(function()
+	if IsUnlocked and not IsDestroyed then
+		AutoPlayToggle.Set(not AutoPlayToggle.Get(), false)
+	end
+end)
+
+AddToggle(TabCombat, "🤖 Auto Play: Tự Dùng Chiêu Liên Tục (1 / 2 / 3 / 4 / G / R)", true, function(enabled)
+	State.AutoPlaySkills = enabled
+	if not enabled then
+		ReleaseGojoSkillKeys()
+	end
+end)
+
+AddToggle(TabCombat, "🤖 Auto Play: Tự Hồi Sinh Nhấn R Khi Chết / Choáng", true, function(enabled)
+	State.AutoPlayRespawnR = enabled
+end)
+
+AddStepper(TabCombat, "🤖 Auto Play: Khoảng Cách Bám Đánh (Studs)", State.AutoPlayOrbitDist, 0.60, 6.00, 0.25, function(newDist)
+	State.AutoPlayOrbitDist = newDist
+end)
+
+local TeleOmniGojoToggle = AddToggle(TabCombat, "⚡ Tele-Kill Đa Hướng Gojo (Sát 140 + Dừng 0.20s Chạy Nhanh)", false, function(enabled)
+	State.TeleOmniGojo = enabled
+	State.TeleOmniSessionId = State.TeleOmniSessionId + 1
+	TeleOmniCycleStart = tick()
+	TeleGojoFloatBtn.TextColor3 = enabled and Color3.fromRGB(52, 211, 153) or Color3.fromRGB(56, 239, 255)
+	if enabled then
+		StatusBanner.Text = string.format("   TeleGojo (%d): Áp sát cực gần -> dừng %.2fs chạy nhanh!", State.TeleOmniSat, State.TeleOmniPauseDuration)
+	else
+		ReleaseGojoSkillKeys()
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.WalkSpeed = 16
+			hum.AutoRotate = true
+		end
+		RefreshStatus()
+	end
+end)
+
+TeleGojoFloatBtn.MouseButton1Click:Connect(function()
+	if IsUnlocked and not IsDestroyed then
+		TeleOmniGojoToggle.Set(not TeleOmniGojoToggle.Get(), false)
+	end
+end)
+
+AddNumberInput(TabCombat, "Độ Sát Tele-Kill Gojo (1 - 250)", State.TeleOmniSat, 1, 250, function(n)
+	State.TeleOmniSat = n
+end)
+
+AddStepper(TabCombat, "Nhịp Dừng Trước Khi Chạy Nhanh (Giây)", State.TeleOmniPauseDuration, 0.05, 1.00, 0.05, function(newPause)
+	State.TeleOmniPauseDuration = newPause
+end)
+
+AddNumberInput(TabCombat, "Tốc Độ Bứt Tốc Sau Khi Dừng (60 - 300)", State.TeleOmniSprintSpeed, 60, 300, function(n)
+	State.TeleOmniSprintSpeed = n
+end)
+
+local BringDamageToggle = AddToggle(TabCombat, "🧲 Gộp Tất Cả Người Chơi 1 Chỗ + Tự Gây Dame (Phím 8)", false, function(enabled)
+	State.BringAndDamageAll = enabled
+	BringFloatBtn.TextColor3 = enabled and Color3.fromRGB(52, 211, 153) or Color3.fromRGB(232, 121, 249)
+	if enabled then
+		StatusBanner.Text = "   Gộp+Dame [8]: Đang gom toàn server & gây dame..."
+	else
+		ReleaseBroughtPlayers()
+		RefreshStatus()
+	end
+end)
+
+BringFloatBtn.MouseButton1Click:Connect(function()
+	if IsUnlocked and not IsDestroyed then
+		BringDamageToggle.Set(not BringDamageToggle.Get(), false)
+	end
+end)
+
+AddStepper(TabCombat, "Khoảng Cách Gom Trước Mặt (Studs)", State.BringFrontDist, 1.50, 14.00, 0.50, function(newDist)
+	State.BringFrontDist = newDist
+end)
+
+AddToggle(TabCombat, "Khóa Cứng Vị Trí Người Bị Gom (Chống Văng)", true, function(enabled)
+	State.BringLockAnchored = enabled
+	if not enabled then
+		ReleaseBroughtPlayers()
+	end
+end)
+
+local HitboxToggle = AddToggle(TabCombat, "Mở Rộng Hitbox Toàn Server (Đánh Diện Rộng)", false, function(enabled)
+	State.HitboxExpand = enabled
+	ApplyHitboxToAllPlayers(enabled)
+end)
+
+AddNumberInput(TabCombat, "Kích Thước Hitbox (4 - 60)", State.HitboxSize, 4, 60, function(n)
+	State.HitboxSize = n
+	if State.HitboxExpand then
+		ApplyHitboxToAllPlayers(true)
+	end
+end)
+
+AddToggle(TabCombat, "Ép Gây Dame Mạnh (Áp Tâm + Click + Remote)", true, function(enabled)
+	State.ForceDamageMode = enabled
+end)
+
+local AutoHealToggle = AddToggle(TabCombat, "Auto Hồi Máu / Dùng Đồ Trong Túi", false, function(enabled)
+	State.AutoHealEat = enabled
+	HealFloatBtn.TextColor3 = enabled and Color3.fromRGB(52, 211, 153) or Color3.fromRGB(134, 239, 172)
+end)
+
+HealFloatBtn.MouseButton1Click:Connect(function()
+	if IsUnlocked and not IsDestroyed then
+		AutoHealToggle.Set(not AutoHealToggle.Get(), false)
+	end
+end)
+
+AddNumberInput(TabCombat, "Ngưỡng Máu Tự Hồi (% MaxHP)", State.HealThresholdPct, 10, 99, function(n)
+	State.HealThresholdPct = n
+end)
+
+AddToggle(TabCombat, "Auto Nhặt Đồ / Tương Tác Quanh Người", false, function(enabled)
+	State.AutoPickupNear = enabled
+end)
+
+AddNumberInput(TabCombat, "Nhập Số Độ Sát Gojo Thường (1 - 250)", State.GojoSat, 1, 250, function(n) State.GojoSat = n end)
+AddNumberInput(TabCombat, "Nhập Số Độ Sát Kill (1 - 250)", State.KillSat, 1, 250, function(n) State.KillSat = n end)
+
+local BlackHoleToggle = AddToggle(TabCombat, "Auto Hố Đen (Nhấn G -> R Nhả Ngay)", false, function(enabled)
+	State.AutoBlackHoleGR = enabled
+	State.BlackHoleSessionId = State.BlackHoleSessionId + 1
+	local mySid = State.BlackHoleSessionId
+	if enabled then
+		task.spawn(function()
+			while State.AutoBlackHoleGR and (State.BlackHoleSessionId == mySid) and not IsDestroyed do
+				StatusBanner.Text = "   Hố Đen: G -> R..."
+				TapGThenRNoHold()
+				task.wait(0.85)
+			end
+			ReleaseKeyTap(Enum.KeyCode.G)
+			ReleaseKeyTap(Enum.KeyCode.R)
+		end)
+	else
+		ReleaseKeyTap(Enum.KeyCode.G)
+		ReleaseKeyTap(Enum.KeyCode.R)
+	end
+end)
+
+AddButton(TabCombat, "Kích Hố Đen 1 Lần (G -> R)", "G -> R", function()
+	StatusBanner.Text = "   Đã kích G -> R"
+	TapGThenRNoHold()
+end)
+
+local GojoToggle = AddToggle(TabCombat, "Gojo 0.2 Max (Lướt Nhanh + Ép Dame + Combo)", false, function(enabled)
+	State.Gojo02 = enabled
+	State.GojoSessionId = State.GojoSessionId + 1
+	GojoFloatBtn.TextColor3 = enabled and Color3.fromRGB(52, 211, 153) or Color3.fromRGB(125, 211, 252)
+	if enabled then
+		StatusBanner.Text = "   Gojo 0.2 Max: Đang lướt bám & ép dame..."
+	else
+		ReleaseGojoSkillKeys()
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.AutoRotate = true end
+		RefreshStatus()
+	end
+end)
+
+AddToggle(TabCombat, "Gojo Auto Skill (1/2/3/4/G Khi Đang Bật Gojo)", true, function(enabled)
+	State.GojoAutoSkill = enabled
+	if not enabled then
+		ReleaseGojoSkillKeys()
+	end
+end)
+
+AddStepper(TabCombat, "Bán Kính Lướt Gojo", State.GojoBehindDist, 0.45, 4.50, 0.15, function(newDist) State.GojoBehindDist = newDist end)
+
+local KillAllToggle = AddToggle(TabCombat, "Kill (Phím Y - Ép Dame Áp Sát + Tự Đánh)", false, function(enabled)
+	State.KillAll = enabled
+	KillFloatBtn.TextColor3 = enabled and Color3.fromRGB(52, 211, 153) or Color3.fromRGB(251, 113, 133)
+	if enabled then
+		StatusBanner.Text = "   Kill (Y): Đang ép gây dame..."
+		task.spawn(TapGThenRNoHold)
+	else
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.AutoRotate = true end
+		RefreshStatus()
+	end
+end)
+
+local KillAllServerToggle = AddToggle(TabCombat, "Kill All Server (Phím N - Ép Dame Đảo Toàn Server)", false, function(enabled)
+	State.KillAllServerAlive = enabled
+	KillAllSrvFloatBtn.TextColor3 = enabled and Color3.fromRGB(52, 211, 153) or Color3.fromRGB(250, 204, 21)
+	if enabled then
+		KillAllLastSwitchTick = 0
+		KillAllCurrentPlayer = nil
+		StatusBanner.Text = "   Kill All (N): Đang ép dame đảo toàn bộ server..."
+	else
+		KillAllCurrentPlayer = nil
+		local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.AutoRotate = true end
+		RefreshStatus()
+	end
+end)
+
+AddStepper(TabCombat, "Tốc Độ Đảo Người Kill All (Giây)", State.KillAllSwitchInterval, 0.10, 1.50, 0.05, function(newInterval)
+	State.KillAllSwitchInterval = newInterval
+end)
+
+GojoFloatBtn.MouseButton1Click:Connect(function() if IsUnlocked and not IsDestroyed then GojoToggle.Set(not GojoToggle.Get(), false) end end)
+KillFloatBtn.MouseButton1Click:Connect(function() if IsUnlocked and not IsDestroyed then KillAllToggle.Set(not KillAllToggle.Get(), false) end end)
+KillAllSrvFloatBtn.MouseButton1Click:Connect(function() if IsUnlocked and not IsDestroyed then KillAllServerToggle.Set(not KillAllServerToggle.Get(), false) end end)
+
+local AutoLToggle = AddToggle(TabCombat, "Auto Phím L: G -> R -> Kill (Y)", true, function(enabled)
+	State.AutoLSequence = enabled
+end)
+
+local LBusy = false
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+	if not IsUnlocked or IsDestroyed or input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+
+	if State.RPressTwiceMode and input.KeyCode == Enum.KeyCode.R and not RDoubleTapBusy and not gameProcessed then
+		PressRTwiceClean()
+	end
+
+	if State.NHoldMode and input.KeyCode == Enum.KeyCode.N and not gameProcessed then
+		if not State.NHoldActive then
+			SetNHoldState(true)
+			StatusBanner.Text = "   Phím [N]: Đang giữ nguyên..."
+		else
+			SetNHoldState(false)
+			StatusBanner.Text = "   Phím [N]: Đã nhả giữ."
+		end
+	end
+
+	if input.KeyCode == Enum.KeyCode.P then
+		AutoPlayToggle.Set(not AutoPlayToggle.Get(), false)
+	elseif input.KeyCode == Enum.KeyCode.Eight then
+		BringDamageToggle.Set(not BringDamageToggle.Get(), false)
+	elseif input.KeyCode == Enum.KeyCode.L and State.AutoLSequence and not LBusy then
+		LBusy = true
+		task.spawn(function()
+			TapGThenRNoHold()
+			task.wait(0.12)
+			if not KillAllToggle.Get() then KillAllToggle.Set(true, false) end
+			LBusy = false
+		end)
+	elseif input.KeyCode == Enum.KeyCode.H then
+		task.spawn(TapGThenRNoHold)
+	end
+end)
+
+AddKeybind(TabCombat, "Phím Tắt PC: Auto Play Toàn Diện (P)", Enum.KeyCode.P, function() AutoPlayToggle.Set(not AutoPlayToggle.Get(), false) end)
+AddKeybind(TabCombat, "Phím Tắt PC: Gộp + Dame (Phím 8)", Enum.KeyCode.Eight, function() BringDamageToggle.Set(not BringDamageToggle.Get(), false) end)
+AddKeybind(TabCombat, "Phím Tắt PC: Tele-Kill Gojo 140 (K)", Enum.KeyCode.K, function() TeleOmniGojoToggle.Set(not TeleOmniGojoToggle.Get(), false) end)
+AddKeybind(TabCombat, "Phím Tắt PC: Gộp Người Chơi + Dame (Z)", Enum.KeyCode.Z, function() BringDamageToggle.Set(not BringDamageToggle.Get(), false) end)
+AddKeybind(TabCombat, "Phím Tắt PC: Bật/Tắt Auto Hố Đen (H)", Enum.KeyCode.H, function() BlackHoleToggle.Set(not BlackHoleToggle.Get(), false) end)
+AddKeybind(TabCombat, "Phím Tắt PC: Bật/Tắt Gojo (T)", Enum.KeyCode.T, function() GojoToggle.Set(not GojoToggle.Get(), false) end)
+AddKeybind(TabCombat, "Phím Tắt PC: Bật/Tắt Kill (Y)", Enum.KeyCode.Y, function() KillAllToggle.Set(not KillAllToggle.Get(), false) end)
+
+-- ==========================================
+-- TAB 3: AIMBOT & ESP
+-- ==========================================
+local AimlockTarget = nil
+local function GetNearestAimbotTarget()
+	local _, selRoot, selHum = ResolveSelectedTarget()
+	if State.SelectedTargetModel and selRoot and selHum and selHum.Health > 0 then
+		return State.SelectedTargetModel, selRoot
+	end
+	local myChar = LocalPlayer.Character
+	local myHrp = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	local refPos = myHrp and myHrp.Position or Camera.CFrame.Position
+	local nearestChar, nearestHrp = nil, nil
+	local shortestDist = math.huge
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and IsCharacterAlive(plr.Character) then
+			local hrp = plr.Character:FindFirstChild("HumanoidRootPart") or plr.Character:FindFirstChild("Torso") or plr.Character:FindFirstChild("UpperTorso")
+			if hrp then
+				local d = (hrp.Position - refPos).Magnitude
+				if d < shortestDist then
+					shortestDist = d
+					nearestChar, nearestHrp = plr.Character, hrp
+				end
+			end
+		end
+	end
+	return nearestChar, nearestHrp
+end
+
+local AimlockToggle = AddToggle(TabAimESP, "Aimbot Người Gần Nhất", false, function(enabled)
+	State.Aimlock = enabled
+	if not enabled then AimlockTarget = nil end
+end)
+AddToggle(TabAimESP, "Khóa Camera Bám Mục Tiêu Chọn", true, function(enabled)
+	State.LockCamToTarget = enabled
+end)
+AddKeybind(TabAimESP, "Phím Tắt PC: Bật/Tắt Aimbot", Enum.KeyCode.C, function() AimlockToggle.Set(not AimlockToggle.Get(), false) end)
+
+local ESPObjects = {}
+local function ClearAllESP()
+	for _, folder in pairs(ESPObjects) do
+		if folder.Highlight then pcall(function() folder.Highlight:Destroy() end) end
+		if folder.Billboard then pcall(function() folder.Billboard:Destroy() end) end
+		if folder.Box then pcall(function() folder.Box:Destroy() end) end
+		if folder.Line then pcall(function() folder.Line:Destroy() end) end
+	end
+	table.clear(ESPObjects)
+end
+
+local function UpdateLineFrame(lineFrame, p1, p2, thickness, color)
+	local delta = p2 - p1
+	local dist = delta.Magnitude
+	if dist < 1 then lineFrame.Visible = false return end
+	lineFrame.Visible = true
+	lineFrame.Size = UDim2.new(0, dist, 0, thickness or 2)
+	lineFrame.Position = UDim2.new(0, (p1.X + p2.X) * 0.5, 0, (p1.Y + p2.Y) * 0.5)
+	lineFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+	lineFrame.Rotation = math.deg(math.atan2(delta.Y, delta.X))
+	lineFrame.BackgroundColor3 = color
+end
+
+local ESPToggle = AddToggle(TabAimESP, "Full ESP (Box + Line + Máu + Tên)", false, function(enabled)
+	State.ESP = enabled
+	if not enabled then ClearAllESP() end
+end)
+AddToggle(TabAimESP, "Bật/Tắt ESP Line", true, function(enabled) State.ESPLine = enabled end)
+AddToggle(TabAimESP, "Bật/Tắt ESP Box", true, function(enabled) State.ESPBox = enabled end)
+
+-- ==========================================
+-- TAB 4: KHO ĐỒ JJS (SÚNG TỈA SERVER + EMOTE BẢNG GHI)
+-- ==========================================
+local JJSStatusLbl = Instance.new("TextLabel")
+JJSStatusLbl.Size = UDim2.new(1, -4, 0, 28)
+JJSStatusLbl.BackgroundColor3 = Color3.fromRGB(24, 18, 46)
+JJSStatusLbl.Text = "   Rayfidel JJS Ready • Quét Súng Tỉa & Bảng Ghi"
+JJSStatusLbl.TextColor3 = Color3.fromRGB(192, 132, 252)
+JJSStatusLbl.Font = Enum.Font.Code
+JJSStatusLbl.TextSize = 11
+JJSStatusLbl.TextXAlignment = Enum.TextXAlignment.Left
+JJSStatusLbl.ZIndex = 66
+JJSStatusLbl.Parent = TabJJSInv
+AddRayfidelStyle(JJSStatusLbl, 8, 0.2, Color3.fromRGB(168, 85, 247), 0.45, false)
+
+AddButton(TabJJSInv, "Tìm & Dịch Chuyển Tới Súng Tỉa Ngay", "TELE SÚNG", function()
+	local _, msg = TeleportAndGrabSniper()
+	JJSStatusLbl.Text = "   " .. tostring(msg)
+end)
+
+local AutoSniperToggle = AddToggle(TabJJSInv, "Auto Quét & Tele Súng Tỉa Trong Server", false, function(enabled)
+	State.AutoSniperScanTele = enabled
+	SniperFloatBtn.TextColor3 = enabled and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(52, 211, 153)
+	if enabled then
+		local _, msg = TeleportAndGrabSniper()
+		JJSStatusLbl.Text = "   " .. tostring(msg)
+	else
+		JJSStatusLbl.Text = "   Đã tắt Auto Quét Súng Tỉa"
+	end
+end)
+
+SniperFloatBtn.MouseButton1Click:Connect(function()
+	if IsUnlocked and not IsDestroyed then
+		local _, msg = TeleportAndGrabSniper()
+		JJSStatusLbl.Text = "   " .. tostring(msg)
+	end
+end)
+
+local ReplaceThreatToggle = AddToggle(TabJJSInv, "Biến Emote \"Đe dọa\" -> \"Bảng ghi\"", false, function(enabled)
+	State.ReplaceThreatEmote = enabled
+	if enabled then
+		local count = ConvertThreatEmoteToSignEmote()
+		EquipAndHoldSignTool(State.SignText)
+		JJSStatusLbl.Text = string.format("   Đã đổi %d ô \"Đe dọa\" -> \"Bảng ghi\"!", count)
+	else
+		StopSignPose()
+		JJSStatusLbl.Text = "   Đã tắt biến đổi Emote Bảng ghi"
+	end
+end)
+
+AddTextInput(TabJJSInv, "Chữ Trên Bảng Ghi:", State.SignText, function(newText)
+	State.SignText = newText
+	if State.ReplaceThreatEmote then
+		EquipAndHoldSignTool(State.SignText)
+	end
+end)
+
+AddButton(TabJJSInv, "Đổi Ngay \"Đe dọa\" -> \"Bảng ghi\" + Giơ Bảng", "ĐỔI NGAY", function()
+	State.ReplaceThreatEmote = true
+	ReplaceThreatToggle.Set(true, true)
+	local count = ConvertThreatEmoteToSignEmote()
+	EquipAndHoldSignTool(State.SignText)
+	JJSStatusLbl.Text = string.format("   Đã đổi %d mục & giơ Bảng ghi!", count)
+end)
+
+AddButton(TabJJSInv, "Cất Bảng Ghi & Dừng Pose", "CẤT BẢNG", function()
+	StopSignPose()
+	pcall(function()
+		local char = LocalPlayer.Character
+		local bp = LocalPlayer:FindFirstChild("Backpack")
+		local t1 = char and char:FindFirstChild("Bảng ghi")
+		local t2 = bp and bp:FindFirstChild("Bảng ghi")
+		if t1 then t1:Destroy() end
+		if t2 then t2:Destroy() end
+	end)
+	JJSStatusLbl.Text = "   Đã cất Bảng ghi"
+end)
+
+-- ==========================================
+-- TAB 5: CHỌN TARGET + ĐẶT LẠI + XÓA MENU
+-- ==========================================
+local RefreshBtn = AddButton(TabTarget, "Làm Mới Danh Sách Người Chơi", "REFRESH", function() end)
+
+local function ResetAllFunctions()
+	State.BypassRunning = false
+	State.FlyActive = false
+	State.NoclipActive = false
+	State.SpeedActive = false
+	State.SpinActive = false
+	State.AutoDodgeLowHP = false
+	State.AutoHealEat = false
+	State.AutoPickupNear = false
+	State.AutoPlayFull = false
+	State.TeleOmniGojo = false
+	State.TeleOmniSessionId = State.TeleOmniSessionId + 1
+	State.BringAndDamageAll = false
+	State.HitboxExpand = false
+	State.Gojo02 = false
+	State.GojoSessionId = State.GojoSessionId + 1
+	State.KillAll = false
+	State.KillAllServerAlive = false
+	State.AutoBlackHoleGR = false
+	State.BlackHoleSessionId = State.BlackHoleSessionId + 1
+	State.Aimlock = false
+	State.ESP = false
+	State.ReplaceThreatEmote = false
+	State.AutoSniperScanTele = false
+	State.SelectedTargetModel = nil
+	State.SelectedTargetLabel = nil
+	AimlockTarget = nil
+	KillAllCurrentPlayer = nil
+
+	SetNHoldState(false)
+	ReleaseBroughtPlayers()
+	ApplyHitboxToAllPlayers(false)
+	ReleaseGojoSkillKeys()
+	StopSignPose()
+	ReleaseKeyTap(Enum.KeyCode.G)
+	ReleaseKeyTap(Enum.KeyCode.R)
+	ReleaseKeyTap(Enum.KeyCode.W)
+	ClearAllESP()
+
+	for _, t in ipairs(AllToggles) do
+		t.Set(t.Default, true)
+	end
+
+	pcall(function()
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+		if hum then
+			hum.WalkSpeed = 16
+			hum.AutoRotate = true
+		end
+		if hrp then
+			hrp.Anchored = false
+			hrp.AssemblyLinearVelocity = Vector3.zero
+			hrp.AssemblyAngularVelocity = Vector3.zero
+		end
+	end)
+
+	RefreshStatus()
+	StatusBanner.Text = "   Đã đặt lại toàn bộ chức năng!"
+end
+
+local function DestroyMenuCompletely()
+	IsDestroyed = true
+	IsUnlocked = false
+	ResetAllFunctions()
+	pcall(function() ScreenGui:Destroy() end)
+	pcall(function() OverlayGui:Destroy() end)
+	CleanupOldGuis()
+end
+
+AddButton(TabTarget, "Đặt Lại Toàn Bộ Chức Năng", "RESET", function()
+	ResetAllFunctions()
+	RebuildPlayerList()
+end)
+
+AddButton(TabTarget, "Xóa Menu & Dừng Script", "XÓA MENU", function()
+	DestroyMenuCompletely()
+end)
+
+local function AddTargetRowButton(displayText, targetModel)
+	local selected = (State.SelectedTargetModel == targetModel)
+	local pBtn = Instance.new("TextButton")
+	pBtn.Size = UDim2.new(1, -6, 0, 34)
+	pBtn.BackgroundColor3 = selected and Color3.fromRGB(124, 58, 237) or Color3.fromRGB(20, 25, 44)
+	pBtn.BorderSizePixel = 0
+	pBtn.Text = "   " .. displayText .. (selected and "  [ĐANG KHÓA]" or "")
+	pBtn.TextColor3 = selected and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(248, 250, 252)
+	pBtn.Font = Enum.Font.GothamSemibold
+	pBtn.TextSize = 12
+	pBtn.TextXAlignment = Enum.TextXAlignment.Left
+	pBtn.ZIndex = 68
+	pBtn.Parent = TabTarget
+	AddRayfidelStyle(pBtn, 9, selected and 0.14 or 0.28, selected and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(56, 189, 248), 0.45, false)
+
+	pBtn.MouseButton1Click:Connect(function()
+		State.SelectedTargetModel = targetModel
+		State.SelectedTargetLabel = displayText
+		StatusBanner.Text = "   Target: " .. displayText
+		RebuildPlayerList()
+	end)
+end
+
+function RebuildPlayerList()
+	if IsDestroyed then return end
+	pcall(function()
+		for _, child in ipairs(TabTarget:GetChildren()) do
+			if child:IsA("TextButton") and child ~= RefreshBtn then
+				local txt = tostring(child.Text or "")
+				if not string.find(txt, "Đặt Lại Toàn Bộ Chức Năng", 1, true) and not string.find(txt, "Xóa Menu", 1, true) then
+					child:Destroy()
+				end
+			end
+		end
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer and IsCharacterAlive(plr.Character) then
+				AddTargetRowButton(plr.DisplayName .. " (@" .. plr.Name .. ")", plr.Character)
+			end
+		end
+	end)
+end
+
+RefreshBtn.MouseButton1Click:Connect(RebuildPlayerList)
+Players.PlayerAdded:Connect(RebuildPlayerList)
+Players.PlayerRemoving:Connect(function(plr)
+	if IsDestroyed then return end
+	if plr.Character and State.SelectedTargetModel == plr.Character then
+		State.SelectedTargetModel = nil
+		State.SelectedTargetLabel = nil
+	end
+	if KillAllCurrentPlayer == plr then
+		KillAllCurrentPlayer = nil
+	end
+	if ESPObjects[plr] then
+		for _, inst in pairs(ESPObjects[plr]) do
+			if typeof(inst) == "Instance" then pcall(function() inst:Destroy() end) end
+		end
+		ESPObjects[plr] = nil
+	end
+	RebuildPlayerList()
+end)
+
+LocalPlayer.CharacterAdded:Connect(function(newChar)
+	if IsDestroyed or not State.ReturnOnRespawn or not LastAliveCFrame then return end
+	task.spawn(function()
+		local hrp = newChar:WaitForChild("HumanoidRootPart", 8)
+		local hum = newChar:WaitForChild("Humanoid", 8)
+		if hrp and hum then
+			task.wait(0.25)
+			pcall(function()
+				hrp.AssemblyLinearVelocity = Vector3.zero
+				hrp.CFrame = LastAliveCFrame + Vector3.new(0, 2.5, 0)
+			end)
+		end
+	end)
+end)
+
+GetKeyBtn.MouseButton1Click:Connect(function()
+	OpenGetKeyLink()
+	KeyMsg.Text = "Đã copy link4sub: " .. GET_KEY_URL
+	KeyMsg.TextColor3 = Color3.fromRGB(125, 211, 252)
+end)
+
+local function HandleCheckKey()
+	local entered = tostring(KeyInput.Text or ""):gsub("^%s*(.-)%s*$", "%1")
+	if GetValidKeys()[entered] then
+		IsUnlocked = true
+		KeyPanel.Visible = false
+		FloatBtn.Visible = true
+		for _, btn in ipairs(ExtraFloatButtons) do
+			btn.Visible = State.ShowExtraFloats
+		end
+		MainFrame.Visible = true
+		task.spawn(RebuildPlayerList)
+	else
+		KeyMsg.Text = "Key sai! Kiểm tra lại API Key hoặc key hôm nay."
+		KeyMsg.TextColor3 = Color3.fromRGB(248, 113, 113)
+	end
+end
+
+CheckKeyBtn.MouseButton1Click:Connect(HandleCheckKey)
+KeyInput.FocusLost:Connect(function(enterPressed) if enterPressed then HandleCheckKey() end end)
+
+-- ==========================================
+-- VÒNG LẶP CHÍNH
+-- ==========================================
+local lastTeleTick = 0
+local lastEmoteScanTick = 0
+local lastSniperScanTick = 0
+local lastHealTick = 0
+local lastPickupTick = 0
+local lastHitboxTick = 0
+local lastRageScanTick = 0
+local gradRotation = 0
+
+local AUTO_PLAY_SKILL_KEYS = {
+	Enum.KeyCode.One,
+	Enum.KeyCode.Two,
+	Enum.KeyCode.Three,
+	Enum.KeyCode.Four,
+	Enum.KeyCode.G,
+	Enum.KeyCode.R
+}
+
+RunService.Heartbeat:Connect(function(dt)
+	if IsDestroyed then return end
+	pcall(function()
+		gradRotation = (gradRotation + (dt * 75)) % 360
+		for _, g in ipairs(AnimatedGradients) do
+			if g and g.Parent then
+				g.Rotation = gradRotation
+			end
+		end
+	end)
+	if not IsUnlocked then return end
+	pcall(function()
+		if State.NHoldMode and State.NHoldActive then
+			HoldKeyDown(Enum.KeyCode.N)
+		end
+
+		if State.AutoRageGR and (tick() - lastRageScanTick) >= 0.30 then
+			lastRageScanTick = tick()
+			if IsRageBarFull() then
+				TriggerFullRageGR()
+			end
+		end
+
+		if State.ReplaceThreatEmote and (tick() - lastEmoteScanTick) >= 0.4 then
+			lastEmoteScanTick = tick()
+			ConvertThreatEmoteToSignEmote()
+		end
+
+		if State.HitboxExpand and (tick() - lastHitboxTick) >= 0.8 then
+			lastHitboxTick = tick()
+			ApplyHitboxToAllPlayers(true)
+		end
+
+		if State.AutoSniperScanTele and (tick() - lastSniperScanTick) >= 0.6 then
+			lastSniperScanTick = tick()
+			local char = LocalPlayer.Character
+			local hasSniperEquipped = false
+			if char then
+				for _, t in ipairs(char:GetChildren()) do
+					if t:IsA("Tool") and IsSniperName(t.Name) then
+						hasSniperEquipped = true
+						break
+					end
+				end
+			end
+			if not hasSniperEquipped then
+				local ok, msg = TeleportAndGrabSniper()
+				if ok then
+					JJSStatusLbl.Text = "   " .. tostring(msg)
+				end
+			end
+		end
+
+		local char = LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
+		local hrp = char and char:FindFirstChild("HumanoidRootPart")
+
+		local isDead = (not char) or (not hum) or (hum.Health <= 0) or (hum:GetState() == Enum.HumanoidStateType.Dead)
+
+		if isDead and State.AutoPlayFull and State.AutoPlayRespawnR then
+			if (tick() - LastAutoRespawnRTick) >= 0.65 then
+				LastAutoRespawnRTick = tick()
+				StatusBanner.Text = "   AutoPlay [P]: Tự hồi sinh..."
+				task.spawn(function()
+					if State.RPressTwiceMode then
+						PressRTwiceClean()
+					else
+						TapSingleKeyClean(Enum.KeyCode.R)
+					end
+				end)
+			end
+		end
+
+		if not char or not hrp then return end
+
+		if not isDead then
+			LastFlyPos = hrp.Position
+			if hrp.Position.Y > -150 then
+				LastAliveCFrame = hrp.CFrame
+			end
+		end
+
+		if State.AutoHealEat and hum and hum.Health > 0 and (tick() - lastHealTick) >= 1.2 then
+			lastHealTick = tick()
+			local pct = (hum.Health / math.max(hum.MaxHealth, 1)) * 100
+			if pct <= (State.HealThresholdPct or 70) then
+				TriggerHealOrEatOnce()
+			end
+		end
+
+		if State.AutoPickupNear and hum and hum.Health > 0 and (tick() - lastPickupTick) >= 0.45 then
+			lastPickupTick = tick()
+			TriggerNearbyPromptsAndClicks(18)
+		end
+
+		if isDead and State.DeadFlyActive and (State.FlyActive or LastFlyPos) then
+			local basePos = (hrp.Position.Magnitude > 5 and hrp.Position) or LastFlyPos
+			local moveVec = Vector3.zero
+			if hum and hum.MoveDirection.Magnitude > 0.05 then
+				local camF = Vector3.new(Camera.CFrame.LookVector.X, 0, Camera.CFrame.LookVector.Z)
+				local camR = Vector3.new(Camera.CFrame.RightVector.X, 0, Camera.CFrame.RightVector.Z)
+				if camF.Magnitude > 0 then camF = camF.Unit end
+				if camR.Magnitude > 0 then camR = camR.Unit end
+				local rel = hrp.CFrame:VectorToObjectSpace(hum.MoveDirection)
+				moveVec = (camF * (-rel.Z)) + (camR * rel.X)
+			end
+			if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+				moveVec = Camera.CFrame.LookVector
+			elseif UserInputService:IsKeyDown(Enum.KeyCode.S) then
+				moveVec = -Camera.CFrame.LookVector
+			end
+			if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+				moveVec = moveVec + Vector3.new(0, 1, 0)
+			elseif UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+				moveVec = moveVec + Vector3.new(0, -1, 0)
+			end
+			if moveVec.Magnitude > 0 then
+				moveVec = moveVec.Unit * FlySpeed
+			end
+			local nextPos = basePos + (moveVec * dt)
+			LastFlyPos = nextPos
+			hrp.Anchored = false
+			hrp.AssemblyLinearVelocity = moveVec
+			hrp.AssemblyAngularVelocity = Vector3.zero
+			hrp.CFrame = CFrame.new(nextPos, nextPos + Vector3.new(Camera.CFrame.LookVector.X, 0, Camera.CFrame.LookVector.Z))
+			return
+		end
+
+		if not hum or hum.Health <= 0 then return end
+
+		if State.AntiKnockback then
+			hum.PlatformStand = false
+			hum.Sit = false
+			if hrp.AssemblyAngularVelocity.Magnitude > 12 then
+				hrp.AssemblyAngularVelocity = Vector3.zero
+			end
+		end
+
+		if State.AutoPlayFull then
+			if State.AutoPlayRespawnR and (hum.PlatformStand or hum.Sit) and (tick() - LastAutoRespawnRTick) >= 0.85 then
+				LastAutoRespawnRTick = tick()
+				task.spawn(function()
+					if State.RPressTwiceMode then PressRTwiceClean() else TapSingleKeyClean(Enum.KeyCode.R) end
+				end)
+			end
+
+			local tModel, tRoot, tHum = ResolveCombatTarget()
+			if tRoot and tHum and tHum.Health > 0 then
+				hum.AutoRotate = false
+				local orbitDist = math.clamp(tonumber(State.AutoPlayOrbitDist) or 1.65, 0.50, 8.0)
+				AutoPlayAngle = (AutoPlayAngle + (dt * 7.5)) % (math.pi * 2)
+
+				local desiredPos = tRoot.Position + Vector3.new(math.cos(AutoPlayAngle) * orbitDist, 0.1, math.sin(AutoPlayAngle) * orbitDist)
+				hrp.Anchored = false
+				hrp.AssemblyLinearVelocity = Vector3.zero
+				hrp.CFrame = CFrame.new(desiredPos, tRoot.Position)
+
+				SafeAutoAttack(State.AutoPlaySat, tModel, tRoot, tHum)
+
+				if State.AutoPlaySkills and (tick() - LastAutoPlaySkillTick) >= (State.AutoPlaySkillDelay or 0.42) then
+					LastAutoPlaySkillTick = tick()
+					local nextKey = AUTO_PLAY_SKILL_KEYS[AutoPlaySkillIndex]
+					AutoPlaySkillIndex = (AutoPlaySkillIndex % #AUTO_PLAY_SKILL_KEYS) + 1
+					task.spawn(function()
+						if nextKey == Enum.KeyCode.R and State.RPressTwiceMode then
+							PressRTwiceClean()
+						else
+							TapSingleKeyClean(nextKey)
+						end
+					end)
+				end
+
+				StatusBanner.Text = string.format("   AutoPlay [P]: Đang đánh %s (%d HP)", tModel.Name, math.floor(tHum.Health))
+			else
+				hum.AutoRotate = true
+				StatusBanner.Text = "   AutoPlay [P]: Đang tìm mục tiêu..."
+			end
+			return
+		end
+
+		if State.TeleOmniGojo then
+			local tModel, tRoot, tHum = ResolveCombatTarget()
+			local atkWin = State.TeleOmniAttackWindow or 0.35
+			local pauseWin = State.TeleOmniPauseDuration or 0.20
+			local sprintWin = State.TeleOmniSprintDuration or 0.45
+			local totalCycle = atkWin + pauseWin + sprintWin
+			local elapsed = (tick() - TeleOmniCycleStart) % totalCycle
+
+			if elapsed < atkWin then
+				if tRoot and tHum and tHum.Health > 0 then
+					ForceOmniGojoUltraClosePose(char, hrp, hum, tRoot, dt)
+					SafeAutoAttack(State.TeleOmniSat, tModel, tRoot, tHum)
+					if State.GojoAutoSkill and (tick() - LastTeleOmniSkillTick) >= 0.48 then
+						LastTeleOmniSkillTick = tick()
+						local sid = State.GojoSessionId
+						task.spawn(function()
+							TapGojoSkillKey(Enum.KeyCode.One, sid)
+							TapGojoSkillKey(Enum.KeyCode.Two, sid)
+							TapGojoSkillKey(Enum.KeyCode.Three, sid)
+							TapGojoSkillKey(Enum.KeyCode.Four, sid)
+							TapGojoSkillKey(Enum.KeyCode.G, sid)
+						end)
+					end
+					StatusBanner.Text = string.format("   TeleGojo [%d]: Ép cực gần %s (%d HP)", State.TeleOmniSat, tModel.Name, math.floor(tHum.Health))
+				else
+					hum.AutoRotate = true
+					StatusBanner.Text = "   TeleGojo: Đang quét mục tiêu xung quanh..."
+				end
+			elseif elapsed < (atkWin + pauseWin) then
+				hum.AutoRotate = true
+				hum.WalkSpeed = 16
+				hrp.AssemblyLinearVelocity = Vector3.new(0, hrp.AssemblyLinearVelocity.Y, 0)
+				StatusBanner.Text = string.format("   TeleGojo: Dừng nhịp %.2fs -> chạy nhanh!", pauseWin)
+			else
+				hum.AutoRotate = true
+				local sprintSpd = State.TeleOmniSprintSpeed or 185
+				hum.WalkSpeed = sprintSpd
+
+				local moveDir = hum.MoveDirection
+				if moveDir.Magnitude < 0.05 then
+					if tRoot then
+						local tangent = Vector3.new(-(tRoot.Position.Z - hrp.Position.Z), 0, (tRoot.Position.X - hrp.Position.X))
+						if tangent.Magnitude > 0.05 then moveDir = tangent.Unit end
+					end
+					if moveDir.Magnitude < 0.05 then
+						local lookF = Vector3.new(Camera.CFrame.LookVector.X, 0, Camera.CFrame.LookVector.Z)
+						moveDir = lookF.Magnitude > 0.05 and lookF.Unit or hrp.CFrame.LookVector
+					end
+				else
+					moveDir = Vector3.new(moveDir.X, 0, moveDir.Z).Unit
+				end
+
+				hrp.AssemblyLinearVelocity = Vector3.new(moveDir.X * sprintSpd, hrp.AssemblyLinearVelocity.Y, moveDir.Z * sprintSpd)
+				hrp.CFrame = CFrame.new(hrp.Position, hrp.Position + moveDir)
+				StatusBanner.Text = string.format("   TeleGojo: Đang bứt tốc chạy nhanh (%d Speed)!", sprintSpd)
+			end
+			return
+		end
+
+		if State.BringAndDamageAll then
+			local count = BringAllPlayersToOneSpotAndDamage(char, hrp, hum)
+			StatusBanner.Text = string.format("   Gộp+Dame [8]: Đang gom & đánh %d người!", count)
+			return
+		end
+
+		if State.AutoDodgeLowHP and (hum.Health / math.max(hum.MaxHealth, 1)) < 0.35 then
+			local _, tRoot = ResolveCombatTarget()
+			if tRoot then
+				DodgeOrbitAngle = (DodgeOrbitAngle + (dt * 12)) % (math.pi * 2)
+				local dodgePos = tRoot.Position + Vector3.new(math.cos(DodgeOrbitAngle) * 14, 2.5, math.sin(DodgeOrbitAngle) * 14)
+				hrp.AssemblyLinearVelocity = Vector3.zero
+				hrp.CFrame = CFrame.new(dodgePos, tRoot.Position)
+				return
+			end
+		end
+
+		if State.KillAllServerAlive then
+			local tChar, tRoot, tHum, aliveCount = ResolveRotatingServerTarget()
+			if tChar and tRoot and tHum and IsCharacterAlive(tChar) then
+				ForceCombatHitPose(char, hrp, hum, tRoot, dt, true)
+				SafeAutoAttack(State.KillSat, tChar, tRoot, tHum)
+				if KillAllCurrentPlayer then
+					StatusBanner.Text = string.format("   Kill All (N) [%d/%d]: %s (%d HP)", math.min(KillAllCycleIndex, aliveCount), aliveCount, KillAllCurrentPlayer.DisplayName, math.floor(tHum.Health))
+				end
+			else
+				hum.AutoRotate = true
+				StatusBanner.Text = "   Kill All (N): Không còn người sống..."
+			end
+			return
+		end
+
+		if State.KillAll then
+			local tModel, tRoot, tHum = ResolveCombatTarget()
+			if tRoot and tHum and tHum.Health > 0 then
+				ForceCombatHitPose(char, hrp, hum, tRoot, dt, true)
+				SafeAutoAttack(State.KillSat, tModel, tRoot, tHum)
+			else
+				hum.AutoRotate = true
+			end
+			return
+		end
+
+		if State.Gojo02 then
+			local activeGojoSid = State.GojoSessionId
+			local tModel, tRoot, tHum = ResolveCombatTarget()
+			if tRoot and tHum and tHum.Health > 0 then
+				ForceCombatHitPose(char, hrp, hum, tRoot, dt, false)
+				SafeAutoAttack(math.max(State.GojoSat, 80), tModel, tRoot, tHum)
+				if State.GojoAutoSkill and (tick() - LastGojoSkillTick) >= 0.55 then
+					LastGojoSkillTick = tick()
+					task.spawn(function()
+						TapGojoSkillKey(Enum.KeyCode.One, activeGojoSid)
+						TapGojoSkillKey(Enum.KeyCode.Two, activeGojoSid)
+						TapGojoSkillKey(Enum.KeyCode.Three, activeGojoSid)
+						TapGojoSkillKey(Enum.KeyCode.Four, activeGojoSid)
+						TapGojoSkillKey(Enum.KeyCode.G, activeGojoSid)
+					end)
+				end
+				StatusBanner.Text = string.format("   Gojo 0.2 Max: %s (%d HP)", tModel.Name, math.floor(tHum.Health))
+			else
+				hum.AutoRotate = true
+				StatusBanner.Text = "   Gojo 0.2 Max: Đang tìm mục tiêu..."
+			end
+			return
+		end
+
+		if State.FlyActive then
+			local moveVec = Vector3.zero
+			if hum.MoveDirection.Magnitude > 0.05 then
+				local camF = Vector3.new(Camera.CFrame.LookVector.X, 0, Camera.CFrame.LookVector.Z)
+				local camR = Vector3.new(Camera.CFrame.RightVector.X, 0, Camera.CFrame.RightVector.Z)
+				if camF.Magnitude > 0 then camF = camF.Unit end
+				if camR.Magnitude > 0 then camR = camR.Unit end
+				local rel = hrp.CFrame:VectorToObjectSpace(hum.MoveDirection)
+				moveVec = (camF * (-rel.Z)) + (camR * rel.X)
+			end
+			if UserInputService:IsKeyDown(Enum.KeyCode.W) then moveVec = Camera.CFrame.LookVector
+			elseif UserInputService:IsKeyDown(Enum.KeyCode.S) then moveVec = -Camera.CFrame.LookVector end
+			if UserInputService:IsKeyDown(Enum.KeyCode.Space) then moveVec = moveVec + Vector3.new(0, 1, 0)
+			elseif UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then moveVec = moveVec + Vector3.new(0, -1, 0) end
+			if moveVec.Magnitude > 0 then moveVec = moveVec.Unit * FlySpeed end
+			hrp.Anchored = false
+			hrp.AssemblyLinearVelocity = moveVec
+			hrp.AssemblyAngularVelocity = Vector3.zero
+			local nextPos = hrp.Position + (moveVec * dt)
+			LastFlyPos = nextPos
+			hrp.CFrame = CFrame.new(nextPos, nextPos + Vector3.new(Camera.CFrame.LookVector.X, 0, Camera.CFrame.LookVector.Z))
+		elseif State.SpeedActive then
+			hum.WalkSpeed = State.WSprintSpeed
+			local holdingW = UserInputService:IsKeyDown(Enum.KeyCode.W)
+			local flatLook = Vector3.new(Camera.CFrame.LookVector.X, 0, Camera.CFrame.LookVector.Z)
+			if flatLook.Magnitude > 0.05 then flatLook = flatLook.Unit else flatLook = hrp.CFrame.LookVector end
+			local dir = holdingW and flatLook or (hum.MoveDirection.Magnitude > 0.05 and Vector3.new(hum.MoveDirection.X, 0, hum.MoveDirection.Z).Unit or Vector3.zero)
+			if dir.Magnitude > 0.05 then
+				hrp.AssemblyLinearVelocity = Vector3.new(dir.X * State.WSprintSpeed, hrp.AssemblyLinearVelocity.Y, dir.Z * State.WSprintSpeed)
+				if State.FastWTele and holdingW and (tick() - lastTeleTick) >= 0.08 then
+					lastTeleTick = tick()
+					local nextPos = hrp.Position + (dir * State.TeleStepDist)
+					hrp.CFrame = CFrame.new(nextPos, nextPos + dir)
+				end
+			end
+		end
+
+		if State.SpinActive then
+			hum.AutoRotate = false
+			GlobalSpinAngle = (GlobalSpinAngle + (dt * SpinSpeed)) % (math.pi * 2)
+			hrp.CFrame = CFrame.new(hrp.Position) * CFrame.Angles(0, GlobalSpinAngle, 0)
+		end
+
+		if State.NoclipActive then
+			for _, part in ipairs(char:GetDescendants()) do
+				if part:IsA("BasePart") then part.CanCollide = false end
+			end
+		end
+	end)
+end)
+
+RunService.RenderStepped:Connect(function()
+	if not IsUnlocked or IsDestroyed then return end
+	pcall(function()
+		local _, selRoot = ResolveSelectedTarget()
+		if State.LockCamToTarget and selRoot and not State.Aimlock then
+			local camPos = Camera.CFrame.Position
+			Camera.CFrame = Camera.CFrame:Lerp(CFrame.new(camPos, selRoot.Position + Vector3.new(0, 1.1, 0)), 0.25)
+		end
+
+		if State.Aimlock then
+			local tChar, tHrp = GetNearestAimbotTarget()
+			AimlockTarget = tChar
+			if tHrp then
+				local camPos = Camera.CFrame.Position
+				local targetLook = tHrp.Position + Vector3.new(0, 1.2, 0)
+				Camera.CFrame = Camera.CFrame:Lerp(CFrame.new(camPos, targetLook), 0.42)
+				local myHrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+				local myHum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+				if myHrp and myHum and myHum.Health > 0 and not State.AutoPlayFull and not State.TeleOmniGojo and not State.BringAndDamageAll and not State.Gojo02 and not State.KillAll and not State.KillAllServerAlive and not State.FlyActive and not State.SpinActive then
+					myHrp.CFrame = CFrame.new(myHrp.Position, Vector3.new(tHrp.Position.X, myHrp.Position.Y, tHrp.Position.Z))
+				end
+			end
+		end
+
+		if State.ESP then
+			local myHrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+			local vpSize = Camera.ViewportSize
+			local bottomCenter = Vector2.new(vpSize.X * 0.5, vpSize.Y * 0.96)
+			for _, plr in ipairs(Players:GetPlayers()) do
+				if plr ~= LocalPlayer and IsCharacterAlive(plr.Character) then
+					local char = plr.Character
+					local hrp = char:FindFirstChild("HumanoidRootPart")
+					local head = char:FindFirstChild("Head")
+					local hum = char:FindFirstChildOfClass("Humanoid")
+					if hrp and head and hum then
+						local entry = ESPObjects[plr]
+						if not entry or not entry.Highlight or not entry.Highlight.Parent then
+							local hl = Instance.new("Highlight")
+							hl.FillTransparency = 0.72
+							hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+							hl.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+							hl.Parent = char
+
+							local bb = Instance.new("BillboardGui")
+							bb.Adornee = head
+							bb.Size = UDim2.new(0, 160, 0, 42)
+							bb.StudsOffset = Vector3.new(0, 2.6, 0)
+							bb.AlwaysOnTop = true
+							bb.Parent = char
+
+							local infoTxt = Instance.new("TextLabel")
+							infoTxt.Size = UDim2.new(1, 0, 0, 22)
+							infoTxt.BackgroundTransparency = 1
+							infoTxt.TextColor3 = Color3.fromRGB(255, 255, 255)
+							infoTxt.TextStrokeTransparency = 0.3
+							infoTxt.Font = Enum.Font.GothamBold
+							infoTxt.TextSize = 11
+							infoTxt.Parent = bb
+
+							local hpBg = Instance.new("Frame")
+							hpBg.Size = UDim2.new(0.7, 0, 0, 5)
+							hpBg.Position = UDim2.new(0.15, 0, 0, 24)
+							hpBg.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+							hpBg.BorderSizePixel = 0
+							hpBg.Parent = bb
+							AddRayfidelStyle(hpBg, 999, 0, nil, nil, false)
+
+							local hpFill = Instance.new("Frame")
+							hpFill.Size = UDim2.new(1, 0, 1, 0)
+							hpFill.BackgroundColor3 = Color3.fromRGB(52, 211, 153)
+							hpFill.BorderSizePixel = 0
+							hpFill.Parent = hpBg
+							AddRayfidelStyle(hpFill, 999, 0, nil, nil, false)
+
+							local boxFrame = Instance.new("Frame")
+							boxFrame.BackgroundTransparency = 1
+							boxFrame.BorderSizePixel = 0
+							boxFrame.Visible = false
+							boxFrame.ZIndex = 40
+							boxFrame.Parent = OverlayGui
+
+							local boxStroke = Instance.new("UIStroke")
+							boxStroke.Thickness = 1.8
+							boxStroke.Color = Color3.fromRGB(168, 85, 247)
+							boxStroke.Parent = boxFrame
+
+							local lineFrame = Instance.new("Frame")
+							lineFrame.BorderSizePixel = 0
+							lineFrame.BackgroundColor3 = Color3.fromRGB(168, 85, 247)
+							lineFrame.Visible = false
+							lineFrame.ZIndex = 35
+							lineFrame.Parent = OverlayGui
+
+							entry = {
+								Highlight = hl, Billboard = bb, Label = infoTxt,
+								HpFill = hpFill, Box = boxFrame, BoxStroke = boxStroke, Line = lineFrame
+							}
+							ESPObjects[plr] = entry
+						end
+
+						local isSelected = (State.SelectedTargetModel == char) or (State.Aimlock and AimlockTarget == char)
+						local activeColor = isSelected and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(168, 85, 247)
+						local dist = myHrp and math.floor((hrp.Position - myHrp.Position).Magnitude) or 0
+						local hpPct = math.clamp(hum.Health / math.max(hum.MaxHealth, 1), 0, 1)
+						entry.Label.Text = string.format("%s [%dm] (%d HP)", plr.DisplayName, dist, math.floor(hum.Health))
+						entry.HpFill.Size = UDim2.new(hpPct, 0, 1, 0)
+						entry.HpFill.BackgroundColor3 = Color3.fromHSV(hpPct * 0.33, 0.9, 1)
+						entry.Highlight.FillColor = activeColor
+
+						local topScreen, topVis = Camera:WorldToViewportPoint(hrp.Position + Vector3.new(0, 3.0, 0))
+						local botScreen, botVis = Camera:WorldToViewportPoint(hrp.Position - Vector3.new(0, 3.3, 0))
+						local rootScreen, rootVis = Camera:WorldToViewportPoint(hrp.Position)
+						if (topVis or botVis or rootVis) and rootScreen.Z > 0 then
+							local boxHeight = math.clamp(math.abs(botScreen.Y - topScreen.Y), 16, 400)
+							local boxWidth = boxHeight * 0.58
+							local centerX = (topScreen.X + botScreen.X) * 0.5
+							local centerY = (topScreen.Y + botScreen.Y) * 0.5
+
+							entry.Box.Visible = State.ESPBox
+							if State.ESPBox then
+								entry.Box.Size = UDim2.new(0, boxWidth, 0, boxHeight)
+								entry.Box.Position = UDim2.new(0, centerX - (boxWidth * 0.5), 0, centerY - (boxHeight * 0.5))
+								entry.BoxStroke.Color = activeColor
+							end
+							if State.ESPLine then
+								UpdateLineFrame(entry.Line, bottomCenter, Vector2.new(botScreen.X, botScreen.Y), 1.8, activeColor)
+							else
+								entry.Line.Visible = false
+							end
+						else
+							entry.Box.Visible = false
+							entry.Line.Visible = false
+						end
+					elseif ESPObjects[plr] then
+						ESPObjects[plr].Box.Visible = false
+						ESPObjects[plr].Line.Visible = false
+					end
+				elseif ESPObjects[plr] then
+					ESPObjects[plr].Box.Visible = false
+					ESPObjects[plr].Line.Visible = false
+				end
+			end
+		end
+	end)
+end)
